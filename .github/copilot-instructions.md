@@ -3,7 +3,7 @@
 Two Java modules that build a reference database of table shapes, anchors, recipes and bundles. The pipeline, options and run steps are in [README.md](../README.md) and in the module notes listed under "Context map".
 
 ## Build and test
-- Java 25 and Maven. Each module builds from its own `JavaCode` folder: `mvn -B package` builds the jar and runs the tests.
+- Java 25 and Maven. JDK 25 must be on `PATH` or `JAVA_HOME`. If `mvn` reports that `JAVA_HOME` is missing, ask the developer which JDK 25 to use and set it for that terminal session only. Each module builds from its own `JavaCode` folder: `mvn -B package` builds the jar and runs the tests.
   - `KB_InputPackageProcessor/JavaCode`
   - `KB_Master_Shapes_Creator/JavaCode` (its chain smoke test is skipped when the processor jar or the catalog is missing)
 - Python 3 comparison tools: `python -m unittest test_compare_tools` in `KB_Master_Shapes_Creator/tools`.

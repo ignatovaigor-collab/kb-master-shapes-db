@@ -156,7 +156,7 @@ Rename or delete fails | A file scanner holds a folder; rerun the stage
 Shape or anchor counts differ from the old DB | `compare_dbs.py --groups templates`; check the source corpus is the same
 
 ## Tests
-`cd JavaCode; mvn test` runs 16 JUnit tests (routing config, prepare, CLI, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs 8 comparer tests.
+`cd JavaCode; mvn test` runs the JUnit tests (routing config, prepare, CLI, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs the comparer tests.
 
 ## Getting started from a clone
 A clone has the code and the data but no jars and no database. The tracked builds under `KB_InputPackageProcessor\KB_OutputResults` and `KB_Work` are an archive: their manifests hold the absolute paths of the machine that made them, so they cannot be imported elsewhere. Make a new build instead.
