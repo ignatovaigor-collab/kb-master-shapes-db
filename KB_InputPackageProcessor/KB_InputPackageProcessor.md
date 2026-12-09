@@ -9,12 +9,12 @@ For commands and options, see [HowToRun.txt](HowToRun.txt).
 
 ```mermaid
 flowchart LR
-    A["KB_InputPackages/&lt;name&gt;_input"] --> B["inventory<br/>step 0"]
+    A["KB_InputPackages/{name}_input"] --> B["inventory<br/>step 0"]
     B --> C["enrichment<br/>step 1"]
-    C --> D["KB_OutputResults/&lt;name&gt;_output"]
+    C --> D["KB_OutputResults/{name}_output"]
     D --> E["build<br/>merge + hard links"]
     E --> F["audit<br/>step 2"]
-    F --> G["KB_OutputResults/staging/&lt;buildId&gt;"]
+    F --> G["KB_OutputResults/staging/{buildId}"]
 ```
 
 - **`process`** runs steps 0 and 1 for each package.

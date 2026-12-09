@@ -12,7 +12,7 @@ Module | What it does
 ```mermaid
 flowchart LR
     A["KB_InputPackages"] --> B["KB_InputPackageProcessor"]
-    B --> C["input build<br/>KB_OutputResults/staging/&lt;buildId&gt;"]
+    B --> C["input build<br/>KB_OutputResults/staging/{buildId}"]
     C --> D["KB_Master_Shapes_Creator"]
     D --> E["kc_reference.db<br/>+ MASTER_SHAPES export"]
     E --> F["verify, validate,<br/>publish-check"]

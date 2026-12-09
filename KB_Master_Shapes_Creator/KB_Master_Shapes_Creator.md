@@ -11,7 +11,7 @@ Reproducing the old results: on the same source corpus, every compared table of 
 
 ```mermaid
 flowchart LR
-    A["input build<br/>.../staging/&lt;buildId&gt;"] --> B["prepare<br/>work copy"]
+    A["input build<br/>.../staging/{buildId}"] --> B["prepare<br/>work copy"]
     B --> C["import"]
     C --> D["lineage"]
     D --> E["routing"]
