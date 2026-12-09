@@ -124,6 +124,8 @@ Groups: `schema`, `import`, `lineage` (only for a run made with `--lineage-manif
 
 Shape and anchor IDs need no masking. They are hashes of the structure and are identical in both databases.
 
+`compare_exports.py` always ignores `buildId`, `generatedAt` and `legacyPath`, the last being the absolute work-folder path of the machine that ran the build. Between two builds of the same input all 41 export files are then identical.
+
 ## What was copied and changed
 Stage classes are copies of `Word2HTML.inheritance` with the package changed to `com.knowledgecoach.kb.shapes`. They stay in one package because the migration, runtime-support and manifest-expectation helpers are package-private. The schema migrations and their checksums are unchanged.
 
@@ -140,6 +142,7 @@ Stage classes are copies of `Word2HTML.inheritance` with the package changed to 
 - Builds are immutable and cover the whole corpus. A build ID is created once; a change gives a new build.
 - Stage tools are never pointed at the old database.
 - `--publish` is not exposed. Publishing stays a separate, human-approved step.
+- Never edit an existing schema migration in `InheritanceMigrations.java`. Every database records the checksum of each migration it applied, so a changed migration makes all existing databases fail with "Migration checksum changed". Add a new migration at the end instead.
 
 ## Where to look
 
@@ -153,7 +156,7 @@ Rename or delete fails | A file scanner holds a folder; rerun the stage
 Shape or anchor counts differ from the old DB | `compare_dbs.py --groups templates`; check the source corpus is the same
 
 ## Tests
-`cd JavaCode; mvn test` runs 16 JUnit tests (routing config, prepare, CLI, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs 7 comparer tests.
+`cd JavaCode; mvn test` runs 16 JUnit tests (routing config, prepare, CLI, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs 8 comparer tests.
 
 ## Getting started from a clone
 A clone has the code and the data but no jars and no database. The tracked builds under `KB_InputPackageProcessor\KB_OutputResults` and `KB_Work` are an archive: their manifests hold the absolute paths of the machine that made them, so they cannot be imported elsewhere. Make a new build instead.
@@ -197,6 +200,15 @@ KB_Master_Shapes_Creator\KB_Config\catalogs\rule-metadata-dependency-inventory-3
 - Without the three catalogs, `import` and `scope` stop with "Missing config file", and `StageChainSmokeTest` is skipped.
 - `KB_OutputResults` and `KB_Work` are created by the runs. `baseline\` is only a record for comparisons and is not needed to run.
 - Then follow "Getting started from a clone" without `--force`, because there are no tracked outputs to replace.
+- A clone does not carry the maintainer's local `.git\info\exclude`, so once the data is copied in, `git status` lists it as untracked and `git add .` would add it. Right after cloning, add these lines to `.git\info\exclude` in the repository root (the folder that holds both modules), and add files by name rather than with `.`:
+
+```
+KB_InputPackageProcessor/KB_InputPackages/
+KB_InputPackageProcessor/KB_OutputResults/
+KB_Master_Shapes_Creator/KB_Config/catalogs/
+KB_Master_Shapes_Creator/KB_Work/
+KB_Master_Shapes_Creator/baseline/
+```
 
 ## Git
 Tracked, about 13 MB in 297 files:

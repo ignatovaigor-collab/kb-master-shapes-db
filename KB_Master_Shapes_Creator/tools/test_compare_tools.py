@@ -61,6 +61,9 @@ class CompareExportsTest(unittest.TestCase):
         self.assertEqual(1, self.run_tool({"a.json": {}}, {"a.json": {}, "b.json": {}}))
         self.assertEqual(1, self.run_tool({"a.json": {}, "b.json": {}}, {"a.json": {}}))
 
+    def test_machine_path_is_ignored_by_default(self):
+        self.assertEqual(0, self.run_tool({"a.json": {"legacyPath": "C:/a", "v": 1}}, {"a.json": {"legacyPath": "D:/b", "v": 1}}))
+
     def test_extra_ignore_keys(self):
         self.assertEqual(0, self.run_tool({"a.json": {"v": 1, "k": 1}}, {"a.json": {"v": 1, "k": 2}}, "--ignore", "k"))
 

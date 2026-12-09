@@ -2,13 +2,14 @@
 
 Usage: python compare_exports.py OLD_DIR NEW_DIR [--ignore key1,key2,...]
 Keys listed in --ignore are removed everywhere before the JSON documents are compared.
+buildId, generatedAt and legacyPath (an absolute path of the machine that ran the build) are always ignored.
 """
 import argparse
 import json
 import sys
 from pathlib import Path
 
-DEFAULT_IGNORE = {"generatedAt", "buildId"}
+DEFAULT_IGNORE = {"generatedAt", "buildId", "legacyPath"}
 
 
 def strip(node, ignore):
