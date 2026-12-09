@@ -7,5 +7,8 @@
  * The {@code Reference*} classes are one stage each and share {@code InheritanceDatabase}, which owns the schema
  * migrations. The classes are kept in one package because the migration, runtime-support and manifest-expectation
  * helpers are package-private.</p>
+ *
+ * <p>{@code SqliteToAuroraCopier} is a separate, optional step: it copies all tables of the SQLite database into AWS
+ * Aurora MySQL and is not part of {@code chain}.</p>
  */
 package com.knowledgecoach.kb.shapes;

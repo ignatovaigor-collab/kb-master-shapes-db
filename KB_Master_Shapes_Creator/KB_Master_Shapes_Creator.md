@@ -45,6 +45,25 @@ Stage | Reads | Writes | Time on the real corpus
 
 The analysis stages after `templates` need rules in the build. A build with no rules stops at `invariance` with `invariance_scenario_shared_kbcr requires at least one case`.
 
+## Copy to AWS Aurora (optional)
+`SqliteToAuroraCopier` copies all data of the SQLite database into Aurora MySQL: every table, every build, with every key value unchanged because other rows reference them. It is not part of `chain` or `all`, and no `Main` command runs it yet.
+
+Assumptions about Aurora: it holds empty tables with the same names and columns as SQLite, including `schema_version`. Nothing in this repository creates that schema, so whoever creates it must translate the SQLite definitions in `InheritanceMigrations.java` for MySQL:
+- `TEXT` primary key and `UNIQUE` columns (such as `build_id`) need `VARCHAR`, because MySQL cannot index plain `TEXT` without a prefix length. Long text (`raw_*_json`, `evidence_json`, `displayed_text` and similar) needs `LONGTEXT`, because `TEXT` stops at 64 KB.
+- `AUTOINCREMENT` becomes `AUTO_INCREMENT`, `REAL` becomes `DOUBLE`, and `WITHOUT ROWID` is dropped. The copier writes the key values explicitly, so no new keys are generated.
+- The partial unique index `ux_ref_build_one_active` and the `DEFERRABLE INITIALLY DEFERRED` self-reference on `ref_document_object` have no MySQL form and need another way to be kept. `CHECK` constraints are enforced from MySQL 8.0.16; older Aurora versions ignore them.
+- Timestamps are copied as text and come in two forms: `Instant.toString()` values such as `2026-12-08T20:59:03.123Z` and `CURRENT_TIMESTAMP` values such as `2026-12-08 20:59:03`. The target columns must accept both, which in practice means text columns.
+
+Connection settings come from `KB_Config\AWS_Aurora.config`, a Java properties file with `jdbc.url`, `username` and `password`. It holds credentials and is listed in the module `.gitignore`. In a properties file `\`, `#`, `!` and `:` in a value need a leading backslash. The copier does not check TLS; it prints a warning when a MySQL URL lacks `sslMode=VERIFY_CA` or `VERIFY_IDENTITY`. Use `rewriteBatchedStatements=true` for speed, for example `jdbc:mysql://<cluster endpoint>:3306/<database>?sslMode=VERIFY_IDENTITY&rewriteBatchedStatements=true`.
+
+```powershell
+java -cp JavaCode\target\kb-master-shapes-creator.jar com.knowledgecoach.kb.shapes.SqliteToAuroraCopier --db KB_Work\kc_reference.db
+```
+
+Before copying, it opens SQLite read-only, checks it with `PRAGMA foreign_key_check` and refuses a non-empty Aurora table. The load then runs in one transaction with `FOREIGN_KEY_CHECKS` off (the data was verified in SQLite), compares row counts per table, and commits only after the last table. Any failure rolls everything back, and the original error is the one reported. Nobody else should write to the Aurora tables during the copy; the empty check is not a lock.
+
+Not verified: the tests copy SQLite to SQLite, so the MySQL behaviour has never run. That covers the `FOREIGN_KEY_CHECKS` statement, value types, `max_allowed_packet` for the largest row, whether one transaction over the 3 GB database fits the Aurora undo space and time limits, and how long the SQLite foreign key check takes on that file.
+
 ## Folder layout
 
 Path | Content
@@ -57,6 +76,7 @@ Path | Content
 `tools/` | `snapshot_old_db.py` (counts from the old DB), `compare_dbs.py`, `compare_exports.py`, `test_compare_tools.py`.
 `baseline/` | The old-DB counts and the results of each comparison checkpoint, as JSON.
 `test_fixtures/fifth_title/` | Four synthetic HTML-only documents for a fifth title and a five-title `routing.json`.
+`KB_Config/AWS_Aurora.config` | Aurora connection settings for `SqliteToAuroraCopier` (`jdbc.url`, `username`, `password`). Holds credentials, is not tracked, and is created by the developer (see "Copy to AWS Aurora").
 
 ## How to run
 Run from this folder. Maven is only needed to rebuild the jar (`cd JavaCode; mvn package`).
@@ -154,9 +174,10 @@ Rename or delete fails | A file scanner holds a folder; rerun the stage
 `routing` fails | `routing.json` does not match the documents (missing title, prefix or shared KBCR title)
 `verify` reports mismatches | Compare the named table in both databases with `compare_dbs.py`
 Shape or anchor counts differ from the old DB | `compare_dbs.py --groups templates`; check the source corpus is the same
+`SqliteToAuroraCopier` refuses to copy | The message names the table: an Aurora table is not empty, or SQLite has a foreign key violation (`PRAGMA foreign_key_check`)
 
 ## Tests
-`cd JavaCode; mvn test` runs the JUnit tests (routing config, prepare, CLI, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs the comparer tests.
+`cd JavaCode; mvn test` runs the JUnit tests (routing config, prepare, CLI, the SQLite to Aurora copy between two SQLite files, and a small import, routing and templates chain that needs the processor jar and is skipped without it). `python -m unittest test_compare_tools` in `tools\` runs the comparer tests.
 
 ## Getting started from a clone
 A clone has the code and the data but no jars and no database. The tracked builds under `KB_InputPackageProcessor\KB_OutputResults` and `KB_Work` are an archive: their manifests hold the absolute paths of the machine that made them, so they cannot be imported elsewhere. Make a new build instead.

@@ -14,3 +14,6 @@ KB_Work*/staging/*/validation/incomplete_transfer_bundles.json
 
 JavaCode/target/
 __pycache__/
+
+# Aurora connection settings hold credentials
+KB_Config/AWS_Aurora.config
