@@ -1,0 +1,10 @@
+{
+  "titles": [
+    { "title": "Audit",        "nativePrefixes": ["AUD", "KBA"] },
+    { "title": "Compilations", "nativePrefixes": ["CMP", "KBC"] },
+    { "title": "Preparations", "nativePrefixes": ["PRP", "KBP"] },
+    { "title": "Reviews",      "nativePrefixes": ["REV", "KBR"] },
+    { "title": "Synthetic",    "nativePrefixes": ["SYN", "KBS"] }
+  ],
+  "sharedKbcrTitles": ["Compilations", "Preparations", "Reviews"]
+}

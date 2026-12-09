@@ -1,0 +1,2280 @@
+{
+    "ruleCategories": [{
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Diagnostics"
+        }, {
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Data Flow"
+        }, {
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Other Rules"
+        }, {
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Risk and Program Step Rules"
+        }
+    ],
+    "rules": [{
+            "ruleId": "01HNE3DRWYBD3TWW6EBNQJ1YW2",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Library Item Not Applicable",
+            "descriptionText": "Show a library item not applicable diagnostic when a not applicable step is added to the form.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0GEZWZAVC9E8G52PREAA2XB",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Missing Knowledge Coach Form",
+            "descriptionText": "Triggers a missing Knowledge Coach Form diagnostic for a specific form based on an answer given to a question (or answers given to multiple questions).",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.FormInformation",
+                            "parameterName": "Target Form",
+                            "parameterType": ["kcForm"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID/name of a target form for a form type diagnostic.",
+                            "humanReadableParameterName": "Target Form",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EngagementInformation",
+                            "parameterName": "_Engagement",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires engagement properties.",
+                            "humanReadableParameterName": "_Engagement",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HYJRJREM449A16BC3F6DNM2F",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Missing Knowledge Coach Form (Associated)",
+            "descriptionText": "Triggers a missing Knowledge Coach Form diagnostic for an associated form when an item is added to the association answer table but hasn't been added to the engagement.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.FormInformation",
+                            "parameterName": "Target Form",
+                            "parameterType": ["kcForm"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID/name of a target form for a form type diagnostic.",
+                            "humanReadableParameterName": "Target Form",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EngagementInformation",
+                            "parameterName": "_Engagement",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires engagement properties.",
+                            "humanReadableParameterName": "_Engagement",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JNS3E8G61ZHKTJ3AK1GKE19R",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Missing Knowledge Coach Form (by Entity)",
+            "descriptionText": "Triggers a missing Knowledge Coach Form diagnostic the appropriate entity form based on which entity row the rule triggers on.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "typeHint": "MasterRules.DataStructures.EntityFormInput",
+                    "canRepeat": false,
+                    "name": "Target Form",
+                    "instruction": "Used to get the ID/name of a target form for a form type diagnostic.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "sourceRow",
+                            "parameterType": ["entityRow"],
+                            "canBeNull": false,
+                            "instruction": "A reference to a target row where the entity data will be applied.",
+                            "humanReadableParameterName": "Source row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EntityForm",
+                            "parameterName": "Target form",
+                            "parameterType": ["entity:kcForm"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID/name of a target form for a form type diagnostic.",
+                            "humanReadableParameterName": "Entity Form to be used",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EngagementInformation",
+                            "parameterName": "_Engagement",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires engagement properties.",
+                            "humanReadableParameterName": "_Engagement",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H036K9SY9BTA56QCQSTRSWZW",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Potential Error",
+            "descriptionText": "Show a potential error when conflicting values are selected by the user. Default text 'The answers selected indicate a potential error. Review the selected answers to ensure there is no error'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HNNH2RXKYWDCFTSXAZ97VEVH",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Potential Error (Greater Than)",
+            "descriptionText": "Show a potential error when the target cell is GREATER THAN the source cell. Default text 'The answers selected indicate a potential error. Review the selected answers to ensure there is no error'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HNNFTERCG6DES4P37JBH16JA",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Potential Error (Less Than)",
+            "descriptionText": "Show a potential error when the target cell is LESS THAN the source cell. Default text 'The answers selected indicate a potential error. Review the selected answers to ensure there is no error'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JT8PHFMD79ENNKYTVA6NCFV6",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Potential Error (Source not Checked)",
+            "descriptionText": "Show a potential error when conditions are met and a single source cell does not contain a specific answer. Default text 'The answers selected indicate a potential error. Review the selected answers to ensure there is no error'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Source Value",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "instruction": "Used to determine the value of the source cell when used with [Source].",
+                            "humanReadableParameterName": "Source Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H3AFV1JAD22Q0SMSGBY4WM5W",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Potential Missing Disclosure",
+            "descriptionText": "Show a potential missing disclosure diagnostic in disclosure checklists when a question is visible but has been answered in the negative.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01GZYEFK97MJ24YDGS8FJVYW0S",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Question Unanswered",
+            "descriptionText": "Show an unanswered question diagnostic when the question is unanswered, and, optionally, if other conditions are met.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Reference",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the value of a description/reference cell to determine whether to show a diagnostic.",
+                            "humanReadableParameterName": "Reference",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HGXN1B0WQ2BSV9XSQX71NH2J",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Question Unanswered (Clear If)",
+            "descriptionText": "Show an unanswered question diagnostic when the question is unanswered, but the diagnostic will clear if other conditions are met.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Reference",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the value of a description/reference cell to determine whether to show a diagnostic.",
+                            "humanReadableParameterName": "Reference",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0GM11CXGTYFJGK1Z0ZER2D5",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Recommended Answer Not Selected",
+            "descriptionText": "Show a recommended answer not selected diagnostic when a recommended answer has been generated for a question, but the user has selected a different answer.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H00JDTG9D6VAHPBCQWF5792C",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Sign Off Missing",
+            "descriptionText": "Show missing sign off diagnostic if a question has not been signed off, and, optionally, if other conditions are met.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Reference",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the value of a description/reference cell to determine whether to show a diagnostic.",
+                            "humanReadableParameterName": "Reference",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HNG5SWZ9K0VABB721SN639DB",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Sign Off Missing (Clear If)",
+            "descriptionText": "Show missing sign off diagnostic if a question has not been signed off, but the diagnostic will clear if other conditions are met.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Reference",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the value of a description/reference cell to determine whether to show a diagnostic.",
+                            "humanReadableParameterName": "Reference",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0GGPTBVFM064H57CC3YS1ZH",
+            "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+            "humanReadableName": "Unnecessary Knowledge Coach Form",
+            "descriptionText": "Triggers an unnecessary Knowledge Coach Form diagnostic for a specific form based on an answer given to a question (or questions).",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.FormInformation",
+                            "parameterName": "Target Form",
+                            "parameterType": ["kcForm"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID/name of a target form for a form type diagnostic.",
+                            "humanReadableParameterName": "Target Form",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EngagementInformation",
+                            "parameterName": "_Engagement",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires engagement properties.",
+                            "humanReadableParameterName": "_Engagement",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HGXSG065WJX01CBFSJNT6GRY",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Copy Answer to Children",
+            "descriptionText": "Copy the answer from a parent cell to the child cell(s) in the same column, optionally if a condition is met, if the child cell is still set to default.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HC06FXYMM4Q9XBRG9H7DBS2N",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Copy Data",
+            "descriptionText": "Copy data from one cell to another location in the title.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JKREZPW7M8YN84SPYH4BCHKF",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Copy Data (Associated)",
+            "descriptionText": "Uses the cell that a form is associated with to find related data in the same row to copy into the the associated form.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Source Row",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.FormInfo",
+                            "parameterName": "_Form",
+                            "parameterType": ["targetForm"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires form properties.",
+                            "humanReadableParameterName": "_Form",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JJ7YN07TYASNFYWVSEY6QA5Q",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Copy Related Data",
+            "descriptionText": "Copy data from one cell in a row to a related flow or answer row in another location.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Source Row",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0NF7RF8ZHZVS9X9ZX49Z23N",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Default Answer",
+            "descriptionText": "Default an answer based on an answer to different question(s).",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0QP45R32R6NABCC0TF3QEJQ",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Flow Data",
+            "descriptionText": "Flows data from one location to another using a predefined template row in the target location. Enter a target value if you would like to flow text other than the value of the source cell.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JSYT5V13M5DY8YEDZ6806AJZ",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Flow Data (by Entity)",
+            "descriptionText": "Flows data from one location to another using a predefined template row in the target location based on which entity row the rule triggers on. Enter a target value if you would like to flow text other than the value of the source cell. This will work the same as the main \"Flow Data\" rule.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "typeHint": "MasterRules.DataStructures.EntityInput",
+                    "canRepeat": false,
+                    "name": "Entity",
+                    "instruction": "Used to determine which entity a rule should trigger on, based on which entity the rule is tied to.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "sourceRow",
+                            "parameterType": ["entityRow"],
+                            "canBeNull": false,
+                            "instruction": "A reference to a target row where the entity data will be applied.",
+                            "humanReadableParameterName": "Source row",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Entity",
+                            "parameterType": ["entity"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Entity to be used",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HPSSK99R4ZF42CX7WK48SCR6",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Flow Multiple",
+            "descriptionText": "Flows multiple items from one multi-select cell to another location creating a separate row for each value using a predefined template row in the target location.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HHYS8VYZX2TMGX25ZPNG5MQ3",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Mark Children as N/A",
+            "descriptionText": "Mark child cell(s) in the same column as N/A if the parent cell is marked N/A, if the children are not signed off or marked as N/A.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0NGB17VB2E00X5FKBMP3DQN",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Recommend Answer",
+            "descriptionText": "Recommend an answer based on an answer to different question(s).",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JPQM20B0WXEK1QDV602E7XZ7",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Recommend Answer (by Entity)",
+            "descriptionText": "Recommend an answer based on an answer to different question(s) and which entity row the rule triggers on.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "typeHint": "MasterRules.DataStructures.EntityAnswerInput",
+                    "canRepeat": false,
+                    "name": "Target Value",
+                    "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "sourceRow",
+                            "parameterType": ["entityRow"],
+                            "canBeNull": false,
+                            "instruction": "A reference to a target row where the entity data will be applied.",
+                            "humanReadableParameterName": "Source row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.EntityAnswer",
+                            "parameterName": "Answer",
+                            "parameterType": ["entity:linkedParameter2"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Entity answer to be used",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0NMPCAY1RRXATX3QCE69YH0",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Basic Calculation",
+            "descriptionText": "Performs a basic calculation (add, subtract, multiply, or divide) between two or more source values and places the answer in the target cell.",
+            "parameterGroups": [{
+                    "canRepeat": true,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Operator",
+                            "parameterType": ["String"],
+                            "canBeNull": false,
+                            "instruction": "Operator for calculation. Allowed values: + - * /",
+                            "humanReadableParameterName": "Operator",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0NP7NKTSM87DS9ZPQ9DHT26",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Hide Content",
+            "descriptionText": "Hide content if question(s) are answered a certain way.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JSYJAXFTKDJ8YW8HYH2DMGC7",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Hide Content (by Entity)",
+            "descriptionText": "Hide content if question(s) are answered a certain way based on which entity row the rule triggers on.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "typeHint": "MasterRules.DataStructures.EntityInput",
+                    "canRepeat": false,
+                    "name": "Entity",
+                    "instruction": "Used to determine which entity a rule should trigger on, based on which entity the rule is tied to.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "sourceRow",
+                            "parameterType": ["entityRow"],
+                            "canBeNull": false,
+                            "instruction": "A reference to a target row where the entity data will be applied.",
+                            "humanReadableParameterName": "Source row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Entity",
+                            "parameterType": ["entity"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Entity to be used",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HNE2CHBSYBYZ1TY2ASD981BS",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Mark Library Item Not Applicable",
+            "descriptionText": "Mark a library item not applicable in the library based on the answer given to a question (or questions).",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H0NNVFRC0NMB1VFR1T68JF82",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Show Content",
+            "descriptionText": "Show content if question(s) are answered a certain way.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JPR3S7PXDK7N00R6BF86AWGE",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Show Content (by Entity)",
+            "descriptionText": "Show content if question(s) are answered a certain way based on which entity row the rule triggers on.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "typeHint": "MasterRules.DataStructures.EntityInput",
+                    "canRepeat": false,
+                    "name": "Entity",
+                    "instruction": "Used to determine which entity a rule should trigger on, based on which entity the rule is tied to.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "sourceRow",
+                            "parameterType": ["entityRow"],
+                            "canBeNull": false,
+                            "instruction": "A reference to a target row where the entity data will be applied.",
+                            "humanReadableParameterName": "Source row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Entity",
+                            "parameterType": ["entity"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Entity to be used",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HH01YAVNQM49D5HTXY281T3Z",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Show Entity Row",
+            "descriptionText": "Show an entity row based on answers in a related entity row. To show multiple entity rows from the answer to a single question, use “Show Multiple Entities.”",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JKBYK5W2SYBQFBVN99HAGKFM",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Show Multiple Entities",
+            "descriptionText": "Show multiple entity rows based on the answer to a single question. To show a single entity based on answers in a related entity row, use \"Show Entity Row.\"",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01H5MSK5CZ1NV3BT8E1SZA8681",
+            "categoryId": "01GZPHMTN151BWJB34GMGMF9BH",
+            "humanReadableName": "Show Related Column",
+            "descriptionText": "Shows a related column if text is added to a source cell. This will set the column header to the value of the text in the source cell.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JSEXMRC3Q7K687YS6HS1TVG1",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Audit Area Not Selected",
+            "descriptionText": "Show a potential error when a risk has been identified for an entity, but the entity has not been selected in the source.",
+            "parameterGroups": [{
+                    "canRepeat": true,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RiskInformation",
+                            "parameterName": "_Risks",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires a list of risks in the engagement.",
+                            "humanReadableParameterName": "_Risks",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JP0H1V6JEXWHD17QFKBJMZV9",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Copy Risk Data",
+            "descriptionText": "Shows risk data that does not display in the risk row of the source form (when grouped by entity or the form is associated with a Table as Item Set.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.RiskList",
+                    "canRepeat": false,
+                    "name": "Source Row",
+                    "instruction": "Source row of a rule (the row related to the source question).",
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "riskRow",
+                            "parameterType": ["riskRow"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Risk Row",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "dataType",
+                            "parameterType": ["options"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Data Type",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0,
+                            "options": ["Entity List", "Major Program"]
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "riskType",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Risk Type",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HH001B6317965PQECKX6085Z",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Link to Risk",
+            "descriptionText": "Flows program step names to a summary table that shows all steps to address a risk for a risk tied to a single audit program.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JKY287D4ADB6RN8W4XHJ8CXT",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Link to Risk (Multiple)",
+            "descriptionText": "Flows program step names to a summary table to show all steps to address a single risk for a multiple audit programs.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.FormInformation",
+                            "parameterName": "Source Form",
+                            "parameterType": ["kcForm"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires form properties for the source form.",
+                            "humanReadableParameterName": "Source Form",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JWC21MDRRYCZMZKVHAYS5CH4",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Risk",
+            "descriptionText": "Flows risks from one location to another using a predefined template row in the target location. Use this rule with Flow Link to Risk rules.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": ["tableRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Source row of a rule (the row related to the source question).",
+                            "humanReadableParameterName": "Source Row",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.FormInfo",
+                            "parameterName": "_Form",
+                            "parameterType": ["targetForm"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires form properties.",
+                            "humanReadableParameterName": "_Form",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JS4PHEWQ857VDQJMGT1ZZWN4",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "No Risks Identified",
+            "descriptionText": "Show a potential error when a risk has not been identified for an entity, but additional conditions have been met. Default text 'You have indicated that an audit area is significant, but no risk for this audit area has been identified.'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": true,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RiskInformation",
+                            "parameterName": "_Risks",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires a list of risks in the engagement.",
+                            "humanReadableParameterName": "_Risks",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HGZZQFBTK05QQ8ET9VN0KNPR",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Program Step Linked Incorrectly",
+            "descriptionText": "Shows a program step linked incorrectly diagnostic when any of the selected risk assertions do not match those in the program step.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HM7FA78E7EME2T2V1V71REXB",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Program Step Not Linked",
+            "descriptionText": "Show a program step not linked diagnostic when the program step has not been linked to a risk.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Reference",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the value of a description/reference cell to determine whether to show a diagnostic.",
+                            "humanReadableParameterName": "Reference",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01JS2MC5GH1K7THSCFRXFFBH85",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Risk Identified",
+            "descriptionText": "Show a potential error when a risk has been identified for an entity, but additional conditions have not been met. Default text 'A risk has been identified in the risk summary for an audit area that does not indicate risks are present in the scoping table. Update answers to the \"Significant\" columns in the scoping and mapping table or remove the risk.'; can optionally be overridden by including text in the Diagnostic Text Override field.",
+            "parameterGroups": [{
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item.",
+                    "minOccurrences": 0,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": ["linkedParameter0"],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": true,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.RiskInformation",
+                            "parameterName": "_Risks",
+                            "parameterType": ["hidden"],
+                            "canBeNull": false,
+                            "instruction": "Used when any rule requires a list of risks in the engagement.",
+                            "humanReadableParameterName": "_Risks",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }, {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target Row",
+                            "parameterType": ["table", "tableRow", "tableColumn", "paragraph", "section", "entityRow"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "System.String",
+                            "parameterName": "Diagnostic Text Override",
+                            "parameterType": ["Constant"],
+                            "canBeNull": true,
+                            "instruction": "Used to override the default text of the diagnostic.",
+                            "humanReadableParameterName": "Diagnostic Text Override",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }, {
+            "ruleId": "01HNNMX0PQZW7RFDMK24D43BTV",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Risk Not Addressed",
+            "descriptionText": "Show a diagnostic when a risk has not been linked to a program step. If a planned response cell is set as an additional source, the rule will also check to see if there is a value in the planned response.",
+            "parameterGroups": [{
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [{
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Source",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": true,
+                            "instruction": "Used to get the ID of a source cell or, when used in calculations, notes the cells to use in the calculation (at least 2 required for calculations).",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }, {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Target",
+                            "parameterType": ["tableCell"],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

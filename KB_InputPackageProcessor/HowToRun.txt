@@ -1,0 +1,25 @@
+﻿Run from KB_InputPackageProcessor:
+
+java -jar JavaCode\target\kb-input-package-processor.jar <process|build|all> [--package <name>] [--build-id <id>] [--force] [--verbose]
+
+Commands
+  process   Processes each package in KB_InputPackages into KB_OutputResults\<name>_output.
+  build     Assembles an immutable build in KB_OutputResults\staging\<build-id> from the package outputs and audits it.
+  all       process, then build.
+
+Options
+  --package <name>   Limit process to one package.
+  --build-id <id>    Build ID. Default: kb-<UTC yyyyMMddTHHmmssZ>, for example kb-20261208T201500Z.
+  --force            Delete and recreate the package output folders before processing.
+  --verbose          Show the legacy enricher and Log4j console output.
+
+Behavior
+  process            A package whose output is complete is reported as SKIPPED.
+  process --force    Recreates the <name>_output folders. Content is the same apart from timestamps and random document IDs.
+  build / all        Creates a new staging\<build-id> folder with its own manifests, hard links and audit. Other builds are untouched.
+  build --build-id X Refused if staging\X already exists, because build IDs are immutable.
+  all --force        Recreates the package outputs, then makes a new build. Earlier builds keep working, because their
+                     enriched files are hard links and survive the deletion of the originals.
+
+Rebuilding the jar (requires Maven):
+  cd JavaCode; mvn package

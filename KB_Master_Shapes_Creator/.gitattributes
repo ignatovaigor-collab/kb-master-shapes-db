@@ -1,0 +1,4 @@
+# Hashes of these files are checked by the importer or recorded in manifests; git must never change their bytes (autocrlf).
+KB_Config/** -text
+KB_Work/** -text
+test_fixtures/** -text

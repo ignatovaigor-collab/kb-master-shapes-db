@@ -1,0 +1,20 @@
+{
+  "buildId": "commercialtitle-2025-source-v1",
+  "policy": "Only explicit reviewed relationships may be CONFIRMED; structural similarity remains PROVISIONAL.",
+  "internalEdges": [],
+  "externalEdges": [
+    {
+      "lineageId": "cira-compilations-aid-202",
+      "targetNamespace": "CIRA_Compilations_2025",
+      "targetDocumentCode": "AID-202",
+      "parentTitle": "Compilations",
+      "parentFormCode": "AID-201",
+      "relationshipType": "BUSINESS_DESCENDANT",
+      "evidenceSource": "USER_CONFIRMED_STUDIO_SCENARIO",
+      "confidence": 1.0,
+      "status": "CONFIRMED",
+      "reviewedBy": "igor.ignatov",
+      "reviewedAt": "2026-10-02"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# The manifests record sha256 hashes of these files; git must never change their bytes (autocrlf).
+KB_InputPackages/** -text
+KB_OutputResults/** -text
+JavaCode/src/main/resources/** -text

@@ -1,0 +1,16 @@
+# Generated reference database and its SQLite sidecars: too large for GitHub (3 GB)
+*.db
+*.db-wal
+*.db-shm
+
+# Extra work folders: the second copy for the rebuild check and local runs from a clone
+KB_Work_*/
+
+# Hard-linked copies of the files tracked under KB_InputPackageProcessor/KB_OutputResults
+KB_Work*/staging/*/Enriched/
+
+# 237 MB diagnostic list; the other validation reports are tracked
+KB_Work*/staging/*/validation/incomplete_transfer_bundles.json
+
+JavaCode/target/
+__pycache__/
