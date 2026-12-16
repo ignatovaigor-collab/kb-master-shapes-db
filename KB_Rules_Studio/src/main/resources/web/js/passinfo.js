@@ -1,0 +1,28 @@
+// What each stage of "Assign rules" does and why; the order is the order the job runs them.
+export const STAGES = [
+  { key: "match", name: "Match", model: false, pass: null,
+    what: "The program reads the rule instances of the KB source and finds, for each parameter, the matching table, row and cell in this document. Nothing is written to the document.",
+    why: "It gives pass 1 a bounded list of the KB source's own rule instances to decide, instead of asking the model to find rules in the whole catalog." },
+  { key: "judge", name: "Judge (LLM pass 1)", model: true, pass: "PLACEMENT", unit: ["placement to judge", "placements to judge"],
+    unitTip: "One placement is one rule instance of the KB source that Match carried over. The model decides each one.",
+    what: "The model gets each KB rule instance with its table, row and cell in the KB source, plus this document's tables, and decides whether it applies here: ASSIGN with the table, row and cell in this document, REJECT, or UNCERTAIN.",
+    why: "Rows that look alike can mean different things, and the program cannot read meaning. The model reads this document's table text and comments, and the KB source's comments." },
+  { key: "extend", name: "Extend (LLM pass 2)", model: true, pass: "EXTENSION", unit: ["row to try", "rows to try"],
+    unitTip: "One row to try is a rule already accepted in pass 1, tried on another similar row of the document.",
+    what: "For a rule that the KB source has on almost every row of a table, the program lists the rows of this document's table that do not have it yet, and the model decides each one.",
+    why: "Pass 1 only decides the rule instances Match produced. A rule on nearly every KB row usually belongs on every matching row here, including rows Match did not cover.",
+    skipped: "No row qualified for the extension check, so the model was not called." },
+  { key: "suggest", name: "Suggest (LLM pass 3)", model: true, pass: "SUGGESTION", unit: ["table to read", "tables to read"],
+    unitTip: "The model reads each table of the document once and decides whether another rule type may apply to it.",
+    what: "The model reads each table of this document with a shortlist of rule types (rated HIGH or MEDIUM) and may suggest up to 3 per table, with evidence. A rule already placed on that table, or one that does the same job as a placed rule, is not suggested for it again.",
+    why: "Passes 1 and 2 only reproduce what the KB source did. This is a second opinion; it is advisory and never applied or exported. What the program left out, and why, is listed in the Review step.",
+    skipped: "There were no rule types to offer or no tables to read, so the model was not called." },
+  { key: "markup", name: "Markup controls and hierarchy (LLM pass 4)", model: true, pass: "MARKUP", unit: ["table window to read", "table windows to read"],
+    unitTip: "A table window is up to 80 rows of one table; the model decides every empty cell and row in it.",
+    what: "For each table that has placed rules, the model learns from the KB source's tables where input controls sit (and of which kind) and which rows are child rows of another row, and says which empty cells of this document get a control and which rows are children. A drop-down is never written by the model: it names the KB drop-down to copy.",
+    why: "Passes 1 and 2 place the rules, but the cells the rules use need input controls and the rows need their hierarchy. Rules that copy answers to children use the row hierarchy. Controls with high or medium confidence are applied (untick the option to apply only high ones) and child rows only with high confidence; the rest are left for your review.",
+    skipped: "No table had a placed rule, so the model was not called." },
+  { key: "consolidate", name: "Consolidate", model: false, pass: null,
+    what: "The program combines pass 1 and pass 2 into one result: for each item it sets a lane and decides whether the item is applied. The pass 3 suggestions are listed apart, and the pass 4 controls and child rows are applied or left for review.",
+    why: "The review page and the .html file are made from the same result, so what you review is what is exported." }
+];

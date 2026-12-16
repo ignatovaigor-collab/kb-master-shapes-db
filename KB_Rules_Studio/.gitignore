@@ -1,0 +1,9 @@
+# Studio work folder: job records, logs and later uploads
+KB_Work/
+*.db
+*.db-wal
+*.db-shm
+# Exported rule cards hold the business's card text
+rule-cards-*.json
+
+target/
