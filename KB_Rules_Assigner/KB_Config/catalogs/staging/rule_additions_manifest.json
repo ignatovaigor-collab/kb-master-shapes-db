@@ -1,0 +1,82 @@
+{
+  "_comment": "Hand-maintained list of the rules documented in Confluence TAAA that are not in the live Rule_Catalog.json. kind json = take the master-rule JSON from the saved page; kind spec = the page gives the contract as text, so the contract below is written from it. idStatus: CONFIRMED_IN_KB (ID found on KB rule instances), CONFIRMED_IN_CODE (ID in rule-metadata-dependency-inventory-3.json), PROPOSED (ID only on a design page), BLOCKED_ID (page has a placeholder or no ID; kept out of the draft catalog).",
+  "rules": [
+    {"scope": "table-level", "kind": "json", "page": "1831272564", "alsoPages": ["1947664433"], "name": "Question Unanswered (Table)", "idStatus": "PROPOSED"},
+    {"scope": "table-level", "kind": "json", "page": "1829994645", "alsoPages": ["1948712969"], "name": "Sign Off Missing (Table)", "idStatus": "PROPOSED"},
+    {"scope": "table-level", "kind": "json", "page": "1831796781", "alsoPages": ["1948123168"], "name": "Potential Error (Table)", "idStatus": "PROPOSED"},
+    {"scope": "table-level", "kind": "spec", "page": "1831043131", "alsoPages": ["1947697176"], "name": "Default Answer (Table)", "ruleId": "01M0V0N1KNRRQWSNDQ4M44M92K", "idStatus": "PROPOSED",
+     "idNote": "The ID is stated in the page text; the page's spec.md JSON is not on Confluence, so the contract is written from the page's parameter list and rule logic.",
+     "definition": {
+       "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+       "humanReadableName": "Default Answer (Table)",
+       "descriptionText": "Defaults the answer of a target column to a fixed value on each visible row where the cell is still at its default and the same-row conditions are met. One annotation per target column and value.",
+       "groups": [
+         {"name": "Table Target", "canRepeat": false, "minOccurrences": 1, "params": [["Target", "table", false], ["Target Column", "tableColumn", false], ["Target Value", "string", false]]},
+         {"name": "AND-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"name": "OR-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"name": "Configuration", "canRepeat": false, "minOccurrences": 1, "params": [["Is Conditions Logical OR", "Boolean", false], ["_RowScope", "hidden", false]]}
+       ]}},
+    {"scope": "table-level", "kind": "json", "page": "1831174200", "name": "Program Step Not Linked (Table)", "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK", "idStatus": "PROPOSED",
+     "idNote": "The page's category ID 01HTJ1C30K5ZNH3WV7TNZ46TK8 is not in the catalog; mapped to Risk and Program Step Rules like the cell-level rule."},
+    {"scope": "table-level", "kind": "json", "page": "1831206989", "name": "Program Step Linked Incorrectly (Table)", "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK", "idStatus": "PROPOSED",
+     "idNote": "The page's category ID 01HTJ1C30K5ZNH3WV7TNZ46TK8 is not in the catalog; mapped to Risk and Program Step Rules like the cell-level rule."},
+    {"scope": "table-level", "kind": "json", "page": "1831338067", "name": "Library Item Not Applicable (Table)", "idStatus": "PROPOSED"},
+    {"scope": "table-level", "kind": "json", "page": "1873084487", "alsoPages": ["1859420234"], "name": "Potential Missing Disclosure (Table)", "idStatus": "BLOCKED_ID",
+     "idNote": "The ID 01M0V0N1KQPMDDISCLOSURETBL on both pages uses letters a ULID cannot contain; ask the page owner for the real ID."},
+    {"scope": "table-level", "kind": "spec", "page": "1850015753", "name": "Flow Link to Risk (Table)", "ruleId": "", "idStatus": "BLOCKED_ID",
+     "idNote": "The page says 'ID: <new ULID>'; ask the page owner for the real ID.",
+     "definition": {
+       "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+       "humanReadableName": "Flow Link to Risk (Table)",
+       "descriptionText": "Links program step names from a step table to the rows of a risk table: for each source row it reads the selected risks and flows the step name to the matching risk rows in the target column. One annotation per source column and target column.",
+       "groups": [
+         {"name": "Source", "canRepeat": false, "minOccurrences": 1, "params": [["Source Form", "kcForm", true], ["Source Table", "table", false], ["Source Column", "tableColumn", false]]},
+         {"name": "Target", "canRepeat": false, "minOccurrences": 1, "params": [["Target Risk Table", "table", false], ["Target Column", "tableColumn", false]]}
+       ]}},
+    {"scope": "table-level", "kind": "json", "page": "1859518509", "name": "Flow Link to Risk Multiple (Table)", "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK", "idStatus": "BLOCKED_ID",
+     "idNote": "The page says 'ruleId: <ULID>'; its category is Data Flow there but the cell-level rule is in Risk and Program Step Rules. Ask the page owner for the real ID."},
+    {"scope": "table-level", "kind": "spec", "page": "1850015763", "name": "Risk Diagnostic (Table)", "ruleId": "01M0V0N1KPWG8XKM5QNJY6F4DR", "idStatus": "PROPOSED",
+     "idNote": "ID and group list are on the page; the full JSON is in the product repository, so the contract is written from the page's group table and logic.",
+     "definition": {
+       "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+       "humanReadableName": "Risk Diagnostic (Table)",
+       "descriptionText": "Combines Risk Identified and No Risk Identified for a whole entity table. For each entity row it shows a potential error when the same-row conditions are met and the entity does (Risk Present Mode checked) or does not (unchecked) have a risk in the engagement.",
+       "groups": [
+         {"name": "Table Target", "canRepeat": false, "minOccurrences": 1, "params": [["Target", "table", false], ["Target Column", "tableColumn", false], ["Diagnostic Text Override", "Constant", true], ["_RowScope", "hidden", false]]},
+         {"name": "AND-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"name": "OR-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"name": "Configuration", "canRepeat": false, "minOccurrences": 1, "params": [["Risk Present Mode", "Boolean", false], ["Is Conditions Logical OR", "Boolean", false]]},
+         {"canRepeat": false, "minOccurrences": 1, "params": [["_Risks", "hidden", false]]}
+       ]}},
+    {"scope": "table-level", "kind": "json", "page": "2050621514", "alsoPages": ["2049507368"], "name": "Show Entity Rows (Table-level)", "ruleId": "01M0V0N1K97WFC7S5VYPQCY4R1", "idStatus": "PROPOSED"},
+    {"scope": "by-column", "kind": "json", "page": "2050195510", "alsoPages": ["2050490441"], "name": "Missing Knowledge Coach Form (by Column)", "idStatus": "PROPOSED"},
+    {"scope": "by-column", "kind": "json", "page": "2050031663", "name": "Missing Knowledge Coach Form by Entity (by Column)", "idStatus": "PROPOSED"},
+    {"scope": "by-column", "kind": "json", "page": "2050490431", "name": "Recommend Answer (by Column)", "idStatus": "PROPOSED"},
+    {"scope": "by-column", "kind": "spec", "page": "2049573084", "name": "Recommended Answer Not Selected (by Column)", "ruleId": "01M0V0N1KRXNAW3S7CDGJQ5M8B", "idStatus": "PROPOSED",
+     "idNote": "The page records the rule as implemented; the JSON ships in the product repository, so the contract is written from the page's specification table.",
+     "definition": {
+       "categoryId": "01GZPHMJFC56RKPGWQ9ADQW065",
+       "humanReadableName": "Recommended Answer Not Selected (by Column)",
+       "descriptionText": "For each visible row, shows the Recommended Answer Not Selected diagnostic on the target column when the cell is answered, has a recommended answer, and its selected value does not contain every recommended answer. With no conditions it applies to every row.",
+       "groups": [
+         {"canRepeat": false, "minOccurrences": 1, "params": [["Target", "tableColumn", false]]},
+         {"name": "AND-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"name": "OR-Conditions", "canRepeat": true, "minOccurrences": 0, "params": [["cell", "tableColumn", false], ["Answer", "linkedParameter0", false]]},
+         {"canRepeat": false, "minOccurrences": 1, "params": [["Is Conditions Logical OR", "Boolean", false]]}
+       ]}},
+    {"scope": "and-or-conditions", "kind": "json", "page": "1881145442", "name": "Flow Data (OR Conditions)", "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F", "idStatus": "BLOCKED_ID",
+     "idNote": "The ID 01M1FD0RC0FLOWDATACONDITIONS uses letters a ULID cannot contain and the page's category ID is not in the catalog (mapped to Data Flow). Ask the page owner for the real ID."},
+    {"scope": "and-or-conditions", "kind": "json", "page": "1966506126", "name": "Show Content (2.0)", "idStatus": "PROPOSED",
+     "idNote": "The page's Sample Export shows an extra 'Invert' parameter that the master-rule JSON does not have; the master-rule JSON is used."},
+    {"scope": "and-or-conditions", "kind": "json", "page": "1830125691", "alsoPages": ["1949237297"], "name": "Missing Knowledge Coach Form by Entity (OR Conditions)", "ruleId": "01M1C4Z12PQV9KH2DBW3TW4VK3", "idStatus": "CONFIRMED_IN_CODE",
+     "idNote": "The page's own JSON uses ID 01M0V0N1KNNHJ8SZG4ZAR82RHZ and the title '(Conditions)'; rule-metadata-dependency-inventory-3.json has this rule as 'Missing Knowledge Coach Form by Entity (OR Conditions)' with the ID used here, and the by-Column page names that ID."},
+    {"scope": "kb-present", "kind": "json", "page": "1511260220", "name": "Potential Error (Entity Not Checked)", "idStatus": "CONFIRMED_IN_KB"},
+    {"scope": "kb-present", "kind": "json", "page": "1527087107", "name": "Potential Error (Only Selected)", "idStatus": "CONFIRMED_IN_KB"},
+    {"scope": "kb-present", "kind": "json", "page": "1504609168", "name": "Potential Error (Referencing Source Table)", "idStatus": "CONFIRMED_IN_KB"},
+    {"scope": "kb-present", "kind": "json", "page": "1527218237", "name": "Include Answers From Another List", "ruleId": "01KVR9YNPW3TFSCZBRBSA58MPX", "idStatus": "CONFIRMED_IN_KB",
+     "idNote": "The page's JSON is named 'Copy Data: Include answers from another list' and carries the ID of Copy Data (01HC06FXYMM4Q9XBRG9H7DBS2N). The KB rule instances use this ID and name."},
+    {"scope": "entity-and-risk", "kind": "json", "page": "1527218227", "name": "Unnecessary Knowledge Coach Form (by Entity)", "idStatus": "BLOCKED_ID",
+     "idNote": "The ID 01JXXXXXXXXXXXXXXXXXXXXXXX on the page is a placeholder; ask the page owner for the real ID."},
+    {"scope": "entity-and-risk", "kind": "json", "page": "1840119999", "name": "Flow Risk (Risk Summary)", "idStatus": "CONFIRMED_IN_CODE"}
+  ]
+}
