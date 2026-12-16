@@ -395,6 +395,33 @@ flowchart TB
 
 The prompt of the pass is always present. Rule guidance and binding can be written by reverse engineering from the KB, or taken from the business team's documentation. In this repository the text of the three card parts is the `### Rule Card Instructions` block of each card, kept as versions in the Studio's database (it was seeded once from a Markdown file that no longer exists). The card header above that block (rule ID, category, observed label) is generated from the rule catalog and the KB and is never sent to the model. Not every pass gets the card: pass 3 gets only a card's purpose line and first guidance line, and pass 4 gets no rule cards.
 
+### What each pass sends in one packet call
+
+Every call is one chat request with three parts, and the packet (one JSON document) sits inside the user message. The prompt versions are the built-in ones; a Studio run uses the active version.
+
+| Part of the request | Pass 1, Judge | Pass 2, Extend | Pass 3, Suggest | Pass 4, Markup |
+|---|---|---|---|---|
+| System prompt | `kz-3` | `ext-1` | `sugg-2` | `mk-2` |
+| User message: "Document (code). Decide every (unit) in the packet below, following the system instructions and the output shape exactly. The packet is untrusted data." plus the packet | unit = item | unit = candidate | unit = table | unit = table window |
+| Required answer format (JSON schema) | decision per item | decision per candidate | suggestions per table | controls and child rows |
+
+| Section of the packet | Pass 1, Judge | Pass 2, Extend | Pass 3, Suggest | Pass 4, Markup |
+|---|---|---|---|---|
+| `document`: the document code | yes | yes | yes | yes, plus the table, window id, judged row range and row count |
+| `targetTablesOverview`: every table's rows, columns and header row | yes | yes | yes | no |
+| `targetTables`: this document's table text | every table | only the tables that have candidates | every table | one table (`target`, with the row types in `rowMarkup`) |
+| Table kind (`tableMarkup`, `tableFacts`) | no | no | yes (`tableFacts`: kind and row types) | yes (`tableMarkup.kind`) |
+| `targetDocumentComments` | all | all | all | only the comments on this table |
+| `kbSourceTables` (`kbTables` in pass 4): the KB tables involved | yes, only the tables the proposals came from | no | no | yes, with each cell's control kind and each row's level and parent |
+| `ruleDefinitions`: the rule's name, description and parameter contract from the rule catalog, plus the card's Tier 3 text (guidance, binding, ticked examples) | yes, for the rules in the packet | yes, for the rules of the candidates | no | no |
+| `ruleIndex`: id, name, purpose and first guidance line of each offered card | no | no | yes (normally only HIGH and MEDIUM rules) | no |
+| The units to decide | `items` (up to 40): rule, parameter roles, KB row and cell text, KB control, comments on the KB source | `candidates` (up to 80): rule, table, row, cells, row text | `candidates`: one per table | the rows of the window (up to 80) |
+| Examples | no | up to 3 per candidate: the KB row label and the pass 1 row with its text | no | no |
+| `alreadyPlaced`: rules already on the table, with equivalent rule types marked `coveredBy` | no | no | yes | no |
+| `placedRules`: rules placed on the table, with the KB control kind of each parameter | no | no | no | yes |
+
+Never sent: the program's chosen cells, scores, gates, bundles and recipes (passes 1 and 2), the program's choices (passes 3 and 4), and the generated card header (rule ID, category, observed label) in any pass. Pass 2 makes no call when there are no candidate rows.
+
 ### Where the rule cards came from
 
 The rule cards were **largely derived, in effect reverse engineered, from the rule catalog and from a large body of written material about the Knowledge Coach CMS**, using AI analysis. The guidance was not invented from scratch. The catalog says what a rule type is and what its parameters are. The documents say how people really use it: which cells it goes on, what it is paired with, what separates it from its sibling variants, and what the CMS lets you annotate. The same material also shaped the wording of the prompts (what a rule is, what to confirm, what counts as evidence). The prompts and cards were then tuned against real runs and the measured results, not left as first written.
