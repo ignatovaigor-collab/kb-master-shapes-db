@@ -18,12 +18,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Versioned SQLite boundary for the standalone inheritance reference corpus.
- *
- * <p>Every connection enables foreign keys, WAL journaling, a 60-second busy timeout, and explicit
- * numbered migrations. Reference-build writers must call {@link #requireMutableBuild(String)}
- * before changing build-owned rows. Published and superseded builds are immutable through this
- * API.</p>
+ * Purpose: the versioned SQLite boundary of the reference corpus: connections, numbered migrations, build mutability.
+ * Place: shared by every Reference* stage; writers call requireMutableBuild before changing build-owned rows.
+ * Contract: foreign keys, WAL and a 60 s busy timeout are always on; published and superseded builds are immutable.
+ * Verification: StageChainSmokeTest, SqliteToAuroraCopierTest.
  */
 public final class InheritanceDatabase implements AutoCloseable {
 

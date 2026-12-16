@@ -22,12 +22,10 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /**
- * Step 0: read-only inventory of an input package.
- *
- * <p>Hashes every Word, HTML, metadata, entity/risk and GenSum file, pairs Word with annotated
- * HTML by document code, and counts the human-authored {@code script#rules} entries. The result
- * is written as {@code source_manifest.json}, the contract the downstream reference tools read.
- * Nothing under an input package is ever modified.</p>
+ * Purpose: step 0, the read-only inventory of an input package: hashes, Word and HTML pairing, rule counts.
+ * Place: writes source_manifest.json, the contract the downstream reference tools read.
+ * Contract: nothing under an input package is ever modified; a document is paired by its document code.
+ * Verification: PipelineSmokeTest.
  */
 public final class SourceInventory {
 

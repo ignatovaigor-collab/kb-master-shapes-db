@@ -23,6 +23,13 @@ Class | What it owns
 
 `DocumentMetadata` | Document-level metadata, such as values from the metadata sidecar.
 
+## Design rules
+
+- Every object has a unique id and a `parentId`; order is an explicit `orderIndex`; text ranges are kept at run level.
+- A comment anchor is `OBJECT` (a whole cell, row or paragraph) or `TEXT_RANGE` (a span of runs). It also keeps the ancestor chain, so the renderer always has an HTML target id.
+- Authors such as Rule, Diagnostics, List, Tip, Rollforward and Diag are functional markers. `CommentMarker` records each one met, known or not, with `functional_type`, `is_known` and `count`.
+- `HtmlEnrichment` carries signals that exist only in the BA-annotated HTML; they are listed in the `canonical` package note.
+
 ## Package relationships
 
 Package | Direction and purpose

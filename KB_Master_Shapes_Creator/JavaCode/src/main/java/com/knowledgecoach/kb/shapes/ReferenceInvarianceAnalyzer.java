@@ -1051,8 +1051,8 @@ public final class ReferenceInvarianceAnalyzer {
         report.append("\n## Data-quality findings\n\n| Finding | Count |\n|---|---:|\n");
         result.dataQualityFindings.forEach((name, count) -> report.append("| ").append(name)
                 .append(" | ").append(count).append(" |\n"));
-        report.append("\nThe four historically assigned IDs missing from the catalog are retained and scored. ")
-                .append("The four catalog-only IDs receive explicit insufficient-evidence rows.\n");
+        report.append("\nHistorically assigned IDs missing from the catalog are retained and scored. ")
+                .append("Catalog-only IDs receive explicit insufficient-evidence rows.\n");
         return report.toString();
     }
 

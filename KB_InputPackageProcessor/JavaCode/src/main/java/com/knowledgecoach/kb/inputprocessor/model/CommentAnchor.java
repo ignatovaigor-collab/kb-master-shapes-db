@@ -8,17 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Defines how a comment is anchored to the document structure.
- * Two types:
- *   OBJECT  — comment applies to a whole object (cell, row, paragraph)
- *   TEXT_RANGE — comment applies to a span of runs within a paragraph
- *
- * NEW (pivot): captures the FULL ancestor chain of the anchored object
- * (paragraph -> cell -> row -> table -> section) plus run/bookmark indices
- * and any structured tokens parsed from the comment text. This lets the
- * downstream renderer always have a meaningful HTML target id even if the
- * primary anchor is at run-level, and lets human reviewers in Alfresco see
- * exactly where each rule was attached in the original Word document.
+ * Purpose: where a comment attaches: to a whole object (OBJECT) or to a span of runs in a paragraph (TEXT_RANGE).
+ * Place: part of Comment; keeps the ancestor chain paragraph, cell, row, table, section plus run and bookmark indices.
+ * Contract: the chain gives the renderer an HTML target id even when the primary anchor is at run level.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CommentAnchor {

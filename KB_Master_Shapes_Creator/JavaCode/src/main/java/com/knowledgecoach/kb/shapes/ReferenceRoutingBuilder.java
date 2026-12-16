@@ -32,13 +32,10 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
- * Step 11.6 compiler for native, verified-shared KBCR, and title-scoped AID routing.
- *
- * <p>The relational reference corpus is authoritative. This builder never reads the old fingerprint
- * libraries to decide membership. It verifies KBCR lineage with same-code, same-description,
- * identical rule-profile, and compatible table-structure evidence. AID documents are deliberately
- * routed to a title-qualified collection. All database changes and validation rows commit in one
- * transaction; the compatibility export is generated from those SQL-backed decisions.</p>
+ * Purpose: step 11.6, compiles native, verified-shared KBCR and title-scoped AID routing from the relational corpus.
+ * Place: reads the imported corpus, never the old fingerprint libraries; the compatibility export comes from its rows.
+ * Contract: KBCR lineage needs same code, description, rule profile and compatible tables; one transaction commits.
+ * Verification: StageChainSmokeTest.
  */
 public final class ReferenceRoutingBuilder {
 

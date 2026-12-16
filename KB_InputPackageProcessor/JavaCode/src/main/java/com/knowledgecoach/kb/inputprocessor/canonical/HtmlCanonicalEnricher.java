@@ -23,38 +23,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Module #2: HTML → Canonical JSON Enricher.
- *
- * <p>Parses a BA-annotated HTML file (the CMS output after human analyst annotation)
- * and merges CMS-only signals into an existing {@link CanonicalDocument} that was
- * extracted from the Word document by {@link DocxExtractor}.
- *
- * <h3>What signals does this extract from BA HTML?</h3>
- * <table>
- *   <tr><th>Element</th><th>Signal</th><th>Mapped to</th></tr>
- *   <tr><td>table</td><td>id (UUID), data-table-update, colgroup col count</td><td>HtmlEnrichment.cmsId, tableUpdate, columnCount</td></tr>
- *   <tr><td>tr</td><td>id (UUID), data-row-type, data-row-parent, data-row-reset, data-row-target-cell, class (level-N)</td>
- *       <td>HtmlEnrichment.cmsId, rowType, rowParent, rowReset, rowTargetCell, rowLevel</td></tr>
- *   <tr><td>td</td><td>id (UUID), span.ref cross-references</td><td>HtmlEnrichment.cmsId, crossReferences</td></tr>
- *   <tr><td>input</td><td>id, class (sign-off fallback), data-signoff, data-target, data-drill-down</td>
- *       <td>HtmlEnrichment.InputControl</td></tr>
- *   <tr><td>select</td><td>id, class, options, data-multiple, data-dynamic-list-id</td>
- *       <td>HtmlEnrichment.InputControl</td></tr>
- *   <tr><td>ol</td><td>data-num-lvl, data-num-seq</td><td>HtmlEnrichment.numLevel, numSeq</td></tr>
- *   <tr><td>p/h2/h3/ol/ul</td><td>data-section-part-id</td><td>HtmlEnrichment.sectionPartId</td></tr>
- *   <tr><td>script#section-annotation</td><td>JSON array</td><td>DocumentMetadata.sectionAnnotations</td></tr>
- * </table>
- *
- * <h3>Matching Strategy</h3>
- * <p>The enricher matches HTML elements to canonical JSON objects using a multi-layer
- * approach, since the HTML uses CMS UUIDs while the canonical JSON uses sequential IDs:</p>
- * <ol>
- *   <li><b>Structural position:</b> Match table N in HTML → table N in canonical JSON
- *       (by order of appearance). Then row M in table N → row M in canonical table N.
- *       Then cell K in row M → cell K in canonical row M.</li>
- *   <li><b>Text verification:</b> After positional matching, verify by comparing the text
- *       content of the HTML element with the canonical object's text (normalized).</li>
- * </ol>
+ * Purpose: merges the CMS-only signals of annotated HTML into the CanonicalDocument made from the Word file.
+ * Place: runs after DocxExtractor or HtmlCanonicalExtractor; tables pair by header text, rows and cells by order.
+ * Contract: reports counts and warnings in EnrichmentResult; the signals land in HtmlEnrichment (see canonical.md).
+ * Verification: PipelineSmokeTest.
  */
 public class HtmlCanonicalEnricher {
 

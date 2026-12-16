@@ -7,6 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * Purpose: the {@code document} block of an enriched file: source file, CMS URIs and HTML sidecar properties.
+ * Contract: the id and created_at are new on every run (they differ between builds of the same input).
+ * Verification: PipelineSmokeTest, through the enriched file it writes.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class DocumentMetadata {
 

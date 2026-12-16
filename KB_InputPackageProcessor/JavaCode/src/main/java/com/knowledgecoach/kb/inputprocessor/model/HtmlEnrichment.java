@@ -5,24 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * Holds CMS/HTML-derived signals that enrich a canonical {@link DocumentObject}.
- * These signals do NOT exist in the Word document — they are added by the BA
- * (Business Analyst) in the CMS (Alfresco) annotation workflow and are only
- * present in the BA-annotated HTML output.
- *
- * <p>Attached to DocumentObject via the {@code html_enrichment} property.
- *
- * <h3>Signal Sources</h3>
- * <ul>
- *   <li><b>table:</b> id (UUID), data-table-update, colgroup column count</li>
- *   <li><b>tr:</b> id (UUID), data-row-type, data-row-parent, data-row-reset, data-row-target-cell, class (level-N)</li>
- *   <li><b>td:</b> id (UUID)</li>
- *   <li><b>input:</b> id (UUID), class, data-signoff, data-target, data-drill-down</li>
- *   <li><b>select:</b> id (UUID), class, options, data-multiple, data-dynamic-list-id</li>
- *   <li><b>ol:</b> data-num-lvl, data-num-seq</li>
- *   <li><b>p/h2/h3/ol/ul:</b> data-section-part-id</li>
- *   <li><b>span.ref:</b> resource attribute (cross-references)</li>
- * </ul>
+ * Purpose: the CMS signals of an HTML object that the Word document lacks: UUIDs, row types, controls, sections.
+ * Place: attached to a DocumentObject as html_enrichment; added by the enricher from the BA-annotated HTML only.
+ * Contract: property names are the output format; the signal sources per element are listed in canonical.md.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class HtmlEnrichment {

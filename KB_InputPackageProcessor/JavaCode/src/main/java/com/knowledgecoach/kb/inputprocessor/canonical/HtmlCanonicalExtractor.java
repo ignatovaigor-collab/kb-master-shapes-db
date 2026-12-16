@@ -19,19 +19,10 @@ import java.time.Instant;
 import java.util.*;
 
 /**
- * Creates a CanonicalDocument directly from a BA-annotated HTML file,
- * WITHOUT a corresponding Word document.
- *
- * <p>Use this when only the HTML is available (e.g., PRP-100 Tailoring Question Workpaper
- * which exists only as CMS HTML, with no .docx counterpart).
- *
- * <p>Unlike the standard pipeline (DocxExtractor → HtmlCanonicalEnricher), this class
- * extracts BOTH structure (tables, rows, cells, text) AND CMS metadata (UUIDs,
- * input controls, row types, etc.) from the HTML in a single pass.
- *
- * <h3>ID scheme:</h3>
- * Uses the CMS UUIDs directly as object IDs (since there are no Word-derived sequential IDs).
- * Prefixes: tbl_, row_, cell_, p_, sec_
+ * Purpose: builds a CanonicalDocument from annotated HTML alone, for forms that exist only as CMS HTML.
+ * Place: HTML-only path of HybridEnricher; one pass reads both the structure and the CMS signals.
+ * Contract: object ids are the CMS UUIDs with the prefixes tbl_, row_, cell_, p_ and sec_.
+ * Verification: PipelineSmokeTest.
  */
 public class HtmlCanonicalExtractor {
 

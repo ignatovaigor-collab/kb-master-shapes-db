@@ -35,14 +35,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Step 2: completeness gate over the whole enriched corpus.
- *
- * <p>Copies all metadata and entity/risk artifacts into {@code source_snapshot/}, verifies their
- * hashes, proves that each enriched HTML-node snapshot exactly represents the source DOM,
- * validates document metadata and canonical parents, and resolves every rule
- * {@code providedValue.objectId} against the corpus-wide CMS identity index. References outside
- * the corpus are written to an explicit ledger instead of being discarded. The audit is
- * corpus-level because rules in one package can reference forms in another.</p>
+ * Purpose: step 2 gate: the enriched corpus must match its sources and every rule reference must resolve.
+ * Place: runs once over all processed packages, because rules in one package can reference forms of another.
+ * Contract: references outside the corpus go to an explicit ledger; a blocking error fails the gate and throws.
+ * Verification: PipelineSmokeTest.
  */
 public final class CompletenessAuditor {
 

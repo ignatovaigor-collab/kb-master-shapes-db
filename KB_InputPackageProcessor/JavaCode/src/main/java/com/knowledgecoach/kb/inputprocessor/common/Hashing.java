@@ -7,6 +7,11 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/**
+ * Purpose: SHA-256 of a file as lowercase hex, the hash recorded for sources, manifests and enriched files.
+ * Contract: streams the file, so size is not limited; an unreadable file throws IOException.
+ * Verification: PipelineSmokeTest, through the inventory hashes and the audit hash checks.
+ */
 public final class Hashing {
 
     private Hashing() {}

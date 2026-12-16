@@ -4,20 +4,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Records a unique comment author/marker found in the document.
- * Stored in CanonicalDocument.commentMarkers as a self-documenting registry.
- *
- * This ensures that every marker encountered — known or unknown — is captured
- * in the model output, so downstream consumers can see exactly what's in the doc
- * without relying on hardcoded enum knowledge.
- *
- * Example JSON output:
- * {
- *   "author": "Rule",
- *   "functional_type": "rule",
- *   "is_known": true,
- *   "count": 18
- * }
+ * Purpose: one entry of the registry of comment authors (markers) found in a document, with its count.
+ * Place: stored in CanonicalDocument.commentMarkers so consumers see unknown markers without hardcoded enums.
+ * Contract: every marker met is recorded, known or not, with functional_type, is_known and count.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CommentMarker {

@@ -33,12 +33,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Step 11.5 importer for the complete historical CommercialTitle object and rule graph.
- *
- * <p>The importer preassigns stable document/object keys, then writes the entire build in one
- * SQLite transaction. Objects from all 150 documents are inserted before rules so cross-document
- * parameters can bind without disabling foreign keys. Any mismatch or exception rolls back the
- * build row and every dependent row.</p>
+ * Purpose: step 11.5, imports the complete historical object and rule graph of all documents of the input build.
+ * Place: first Reference* stage; preassigns stable document and object keys, then writes the build in one transaction.
+ * Contract: objects go in before rules so cross-document parameters bind; any mismatch rolls back every row.
+ * Verification: StageChainSmokeTest.
  */
 public final class ReferenceCorpusImporter {
 

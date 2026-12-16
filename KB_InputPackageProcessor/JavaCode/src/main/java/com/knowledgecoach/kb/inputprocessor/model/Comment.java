@@ -9,15 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a Word comment with its anchor(s).
- * A comment can be anchored to:
- *   - A whole object (cell, row, paragraph)
- *   - A text range within a paragraph (start_run to end_run)
- *
- * IMPORTANT: In KC documents, the "author" field is often NOT a real person.
- * Authors like "Rule", "Diagnostics", "List", "Tip", "Rollforward", "Diag"
- * are functional metadata markers indicating the comment's purpose in the
- * Knowledge Coach system. The {@link #functionalType} field classifies this.
+ * Purpose: a Word comment with its anchors; the author is often a functional marker such as Rule, not a person.
+ * Place: held by CanonicalDocument; functionalType classifies the marker, and rule matching fills the catalog fields.
+ * Contract: an anchor is a whole object or a text range; low-confidence matches carry the UNDETERMINED band.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class Comment {

@@ -7,15 +7,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Root of the Canonical Document Object Model.
- * Represents a complete .docx file as a structured, serializable JSON model.
- *
- * Design principles:
- * - Every object has a unique ID
- * - Parent-child relationships via parentId
- * - Order preserved via explicit orderIndex
- * - Comments are first-class objects with explicit anchors
- * - Text ranges preserved at run level
+ * Purpose: root of the canonical document model, a Word or HTML document as one serializable JSON tree.
+ * Place: built by the canonical extractors, written as &lt;code&gt;_enriched.json, read by the reference importer.
+ * Contract: every object has a unique id, a parentId and an explicit orderIndex; comments are first-class objects.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CanonicalDocument {
