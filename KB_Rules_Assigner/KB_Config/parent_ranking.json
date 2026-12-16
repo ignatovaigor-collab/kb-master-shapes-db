@@ -1,0 +1,10 @@
+{
+  "preferredTitle": "Compilations",
+  "overrides": [
+    {"target": "AID-202", "parent": "AID-201", "reason": "Carried over from the Studio's built-in map; business-equivalent form, lineage still needs an analyst"},
+    {"target": "AID-303", "parent": "AID-301", "reason": "Carried over from the Studio's built-in map; business-equivalent form, lineage still needs an analyst"},
+    {"target": "AID-837", "parent": "AID-841", "reason": "Carried over from the Studio's built-in map; business-equivalent form, lineage still needs an analyst"},
+    {"target": "AID-904", "parent": "AID-901", "reason": "Carried over from the Studio's built-in map; business-equivalent form, lineage still needs an analyst"},
+    {"target": "AID-906", "parent": "AID-903", "reason": "Carried over from the Studio's built-in map; business-equivalent form, lineage still needs an analyst"}
+  ]
+}

@@ -1,0 +1,2 @@
+# The catalog's SHA-256 is printed and recorded by the importers; git must never change its bytes (autocrlf).
+KB_Config/catalogs/** -text

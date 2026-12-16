@@ -1,0 +1,4 @@
+{
+  "_comment": "Rules to FLAG (lane FLAGGED, still exported) or SKIP (left out of the export) by rule id. Empty: every rule in the catalog is judged like the others.",
+  "rules": {}
+}

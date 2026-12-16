@@ -1,0 +1,14 @@
+# Run databases (SQLite and sidecars) and all generated run output
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+KB_Rules_Work/
+
+# Azure OpenAI settings hold an API key; never track this file
+KB_Config/AzureOpenAI.config
+
+target/
+# KB_Rules_Common has a Java package named "target" (the target document model); its sources are tracked
+!KB_Rules_Common/src/**/target/
+__pycache__/
