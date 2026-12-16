@@ -226,15 +226,8 @@ The shared rule catalog, `KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json
 - Without the shared catalog, `import` and `scope` stop with "Rule catalog not found", and `StageChainSmokeTest` is skipped. Without the dependency inventory, `scope` stops with "Missing config file".
 - `KB_OutputResults` and `KB_Work` are created by the runs. `baseline\` is only a record for comparisons and is not needed to run.
 - Then follow "Getting started from a clone" without `--force`, because there are no tracked outputs to replace.
-- A clone does not carry the maintainer's local `.git\info\exclude`, so once the data is copied in, `git status` lists it as untracked and `git add .` would add it. Right after cloning, add these lines to `.git\info\exclude` in the repository root (the folder that holds both modules), and add files by name rather than with `.`:
-
-```
-KB_InputPackageProcessor/KB_InputPackages/
-KB_InputPackageProcessor/KB_OutputResults/
-KB_Master_Shapes_Creator/KB_Config/catalogs/
-KB_Master_Shapes_Creator/KB_Work/
-KB_Master_Shapes_Creator/baseline/
-```
+- The root `.gitignore` of the repository lists these data folders (the input packages, `KB_OutputResults`, this module's `KB_Config/catalogs`, `KB_Work` and `baseline`), so once the data is copied in, `git status` does not show it. Still add files by name rather than with `.`.
+- `rule-metadata-dependency-inventory-3.json` is not tracked, so every KB rebuild needs it from the maintainer.
 
 ## Git
 Tracked, about 13 MB in 297 files:

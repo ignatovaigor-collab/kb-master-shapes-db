@@ -76,6 +76,15 @@ public final class InstructionStore {
         }
     }
 
+    /** Removes the active choice of an item that had none before; used to undo a bulk activation that failed its check. */
+    public synchronized void clearActive(String kind, String key) throws SQLException {
+        try (Connection c = database.connect(); PreparedStatement p = c.prepareStatement("DELETE FROM studio_instruction_active WHERE kind=? AND item_key=?")) {
+            p.setString(1, kind);
+            p.setString(2, key);
+            p.executeUpdate();
+        }
+    }
+
     public void audit(String author, String action, String kind, String key, Long versionId, String reason) throws SQLException {
         try (Connection c = database.connect(); PreparedStatement p = c.prepareStatement(
                 "INSERT INTO studio_instruction_audit(at,author,action,kind,item_key,version_id,reason) VALUES(?,?,?,?,?,?,?)")) {

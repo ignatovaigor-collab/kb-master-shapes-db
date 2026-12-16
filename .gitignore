@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+
+# Proprietary data and generated output of the maintainer's machine: supplied separately, never committed
+KB_InputPackageProcessor/KB_InputPackages/
+KB_InputPackageProcessor/KB_OutputResults/
+KB_Master_Shapes_Creator/KB_Config/catalogs/
+KB_Master_Shapes_Creator/KB_Work/
+KB_Master_Shapes_Creator/baseline/

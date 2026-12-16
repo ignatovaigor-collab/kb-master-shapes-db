@@ -351,15 +351,21 @@ public final class InstructionService {
     }
 
     /**
-     * Reads a card export file. Body: {author, apply, file}. Without {@code apply} nothing is written and the answer says what would
-     * happen to each card: NEW (the rule has no version yet), CHANGED (differs from every stored version), SAME (a stored version has this
-     * text) or REJECTED (with the reason). With {@code apply: true} every NEW and CHANGED card is saved as a new version that is NOT
-     * activated; the same checks as a normal save apply. Each card is saved on its own, so a database error part-way leaves the
-     * cards before it saved (they show as SAME when the file is read again).
+     * Reads a card export file. Body: {author, apply, activateNew, file}. Without {@code apply} nothing is written and the answer says what
+     * would happen to each card: NEW (the rule has no version yet), CHANGED (differs from every stored version), SAME (a stored version has
+     * this text) or REJECTED (with the reason). With {@code apply: true} every NEW and CHANGED card is saved as a new version that is NOT
+     * activated; the same checks as a normal save apply. With {@code activateNew: true} the NEW cards without placeholders are also made
+     * active, all at once, after one whole-set check; if it fails they are left inactive. A card that already has versions is never
+     * activated. Each card is saved on its own, so a database error part-way leaves the cards before it saved (they show as SAME).
      */
     public synchronized ObjectNode importCards(JsonNode body) throws SQLException, IOException {
         String author = Names.text(body, "author", 100);
         boolean apply = body.path("apply").asBoolean(false);
+        boolean activateNew = body.path("activateNew").asBoolean(false);
+        List<String> pendingKeys = new ArrayList<>();
+        List<Long> pendingIds = new ArrayList<>();
+        List<ObjectNode> pendingItems = new ArrayList<>();
+        int willActivate = 0;
         JsonNode file = body.path("file");
         if (!EXPORT_FORMAT.equals(file.path("format").asText()) || !file.path("cards").isArray()) {
             throw new IllegalArgumentException("This is not a rule cards export file (format " + EXPORT_FORMAT + ")");
@@ -417,12 +423,23 @@ public final class InstructionService {
                     } else {
                         status = versions.isEmpty() ? "NEW" : "CHANGED";
                         detail = text.contains(PLACEHOLDER) ? "It still has " + PLACEHOLDER + " placeholders, so it cannot be activated until they are written" : "";
+                        boolean activatable = "NEW".equals(status) && !text.contains(PLACEHOLDER);
+                        if (activateNew && activatable) {
+                            item.put("activate", true);
+                            willActivate++;
+                            if (!apply) detail = "Would be saved as version 1 and made active";
+                        }
                         if (apply) {
                             String reason = "Imported from a file" + (exportedAt.isEmpty() ? "" : " exported " + exportedAt) + " (version " + entry.path("versionNo").asInt() + " there)";
                             long id = store.addVersion(CARD, key, text, examples, hash, author, reason);
                             store.audit(author, "IMPORT", CARD, key, id, reason);
                             item.put("versionNo", store.version(id).path("versionNo").asInt());
                             created++;
+                            if (activateNew && activatable) {
+                                pendingKeys.add(key);
+                                pendingIds.add(id);
+                                pendingItems.add(item);
+                            }
                         }
                     }
                 } catch (IllegalArgumentException e) {
@@ -436,6 +453,29 @@ public final class InstructionService {
         }
         out.put("applied", apply);
         out.put("created", created);
+        out.put("willActivate", willActivate);
+        int activated = 0;
+        if (!pendingKeys.isEmpty()) {
+            String problem = null;
+            try {
+                for (int i = 0; i < pendingKeys.size(); i++) store.setActive(CARD, pendingKeys.get(i), pendingIds.get(i), author);
+                ObjectNode result = check();
+                if (!result.path("ok").asBoolean()) problem = result.path("errors").toString();
+            } catch (Exception e) {
+                problem = String.valueOf(e.getMessage());
+            }
+            if (problem != null) {
+                for (String key : pendingKeys) store.clearActive(CARD, key);
+                out.put("activationError", "The imported cards were saved but not activated, because the whole set did not pass the check: " + problem);
+            } else {
+                for (int i = 0; i < pendingKeys.size(); i++) {
+                    store.audit(author, "ACTIVATE", CARD, pendingKeys.get(i), pendingIds.get(i), "Made active by the import: the rule had no card");
+                    pendingItems.get(i).put("activated", true);
+                }
+                activated = pendingKeys.size();
+            }
+        }
+        out.put("activated", activated);
         out.put("new", counts[0]);
         out.put("changed", counts[1]);
         out.put("same", counts[2]);

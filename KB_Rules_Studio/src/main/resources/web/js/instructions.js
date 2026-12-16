@@ -5,7 +5,7 @@ import { itemEditor } from "./instreditor.js";
 
 let appRef = null;
 const view = { status: null, lists: { prompts: [], cards: [] }, selected: { prompts: null, cards: null }, items: { prompts: null, cards: null }, missing: [],
-  filter: "", audit: [], check: null, importer: "", transfer: { file: null, fileName: "", preview: null, message: null } };
+  filter: "", audit: [], check: null, importer: "", transfer: { file: null, fileName: "", preview: null, message: null, activateNew: false } };
 
 export function initInstructions(app) {
   appRef = app;
@@ -167,6 +167,8 @@ function transferBox() {
     }
     renderPanel("cards");
   });
+  const activate = h("input", { type: "checkbox", checked: t.activateNew });
+  activate.addEventListener("change", () => { t.activateNew = activate.checked; t.preview = null; renderPanel("cards"); });
   const run = async apply => {
     if (!view.importer.trim()) {
       t.message = { kind: "error", text: "Fill in your name first" };
@@ -174,13 +176,15 @@ function transferBox() {
       return;
     }
     try {
-      const result = await api.importCards(view.importer.trim(), t.file, apply);
+      const result = await api.importCards(view.importer.trim(), t.file, apply, t.activateNew);
       if (apply) {
-        notify(`Saved ${result.created} new version(s); none is active yet`, "success");
+        const text = `Saved ${result.created} new version(s); ${result.activated} made active.`
+          + (result.activationError ? ` ${result.activationError}` : result.activated ? "" : " None is active yet: open a card to read and activate its new version.");
+        notify(text, result.activationError ? "error" : "success");
         t.file = null;
         t.fileName = "";
         t.preview = null;
-        t.message = { kind: "success", text: `Saved ${result.created} new version(s); none is active yet. Open a card to read and activate its new version.` };
+        t.message = { kind: result.activationError ? "error" : "success", text };
         await load();
         render();
       } else {
@@ -201,16 +205,17 @@ function transferBox() {
     h("td", { text: i.detail }))) : [];
   return h("details", { class: "how", open: Boolean(t.file) },
     h("summary", { text: "Export and import of rule cards" }),
-    h("p", { class: "subtle", text: "Export keeps a copy of the active card texts outside the Studio's database. Import reads such a file: it first shows what would happen to each card, then saves the new texts as new versions. It never activates anything and never changes or deletes a version; activate a version yourself after reading it." }),
+    h("p", { class: "subtle", text: "Export keeps a copy of the active card texts outside the Studio's database. Import reads such a file: it first shows what would happen to each card, then saves the new texts as new versions. It never changes or deletes a version and activates nothing by itself; activate a version yourself after reading it, or tick the box below to also activate the cards of rules that have no card yet (the whole set is checked once, and nothing is activated if the check fails)." }),
     h("div", { class: "action-cluster" }, exportLink, picker),
     h("label", {}, "Your name ", who),
+    h("label", { class: "example-choice", title: "Only for rules that have no version at all. A card of a rule that already has versions is never activated by an import." }, activate, " Also activate the cards of rules that have no card yet"),
     t.file ? h("p", { class: "subtle", text: `File: ${t.fileName} (${(t.file.cards ?? []).length} cards)` }) : null,
     t.message ? h("div", { class: `notice ${t.message.kind}-notice`, role: "status", text: t.message.text }) : null,
     t.file ? h("div", { class: "action-cluster" },
       h("button", { type: "button", class: "button secondary", title: "Check the file against the rule catalog and the stored versions. Nothing is saved.", onclick: () => run(false) }, "Preview the import"),
       p ? h("button", { type: "button", class: "button primary", disabled: writable === 0,
-        title: "Save every NEW and CHANGED card as a new version. None becomes active.", onclick: () => run(true) }, `Save ${writable} new version(s)`) : null) : null,
-    p ? h("p", { class: "subtle", text: `${p.new} new, ${p.changed} changed, ${p.same} same, ${p.rejected} rejected.` }) : null,
+        title: "Save every NEW and CHANGED card as a new version. Only NEW ones become active, and only when the box above is ticked.", onclick: () => run(true) }, `Save ${writable} new version(s)`) : null) : null,
+    p ? h("p", { class: "subtle", text: `${p.new} new, ${p.changed} changed, ${p.same} same, ${p.rejected} rejected.` + (t.activateNew ? ` ${p.willActivate} would be made active.` : "") }) : null,
     p ? (p.warnings ?? []).map(w => h("div", { class: "notice info-notice", text: w })) : null,
     p ? h("div", { class: "table-wrap" }, h("table", { class: "instr-versions" },
       h("thead", {}, h("tr", {}, ["Rule", "What", "Detail"].map(x => h("th", { text: x })))), h("tbody", {}, rows))) : null);

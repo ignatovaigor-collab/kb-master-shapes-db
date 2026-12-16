@@ -218,7 +218,7 @@ A title is set up once in **Target Title Setup** and then worked through documen
 2. **Target Title Setup, step 2: align parent to target.** Choose a document in the dropdown (with Previous and Next buttons and a "Not confirmed only" filter) and see its ranked candidates: confirm one with your name and a reason, or declare no valid parent; "Confirm and go to the next document" jumps to the next one that still needs a source. A document moves `NEW`, `PARENT_RANKED`, `PARENT_CONFIRMED`. A counter and bar show how many are confirmed. "Rank the whole package" (collapsed once everything is ranked) ranks all documents in one job, and "Re-rank all documents" also takes confirmed ones (assigned documents are left alone). An overview table of all documents is collapsed below. "Continue to Assign Rules" opens the next tab.
 3. **Assign Rules, step 1: assign rules.** Assign one document, or "Assign rules to all confirmed documents". A document without a confirmed source shows a notice with a button back to Set Up. The package run does one document after another; a failing document is marked `FAILED` and the rest go on; cancel stops the running one and returns the unstarted ones to `PARENT_CONFIRMED`. The page shows the six stages with their results, and for the package run the counts, the current document, a token total and a row per document. Under each model stage a collapsed **Debug** box shows what was sent to the model and what came back (see "Seeing what the model was sent" below). Every stage also has a collapsed "How this works" block that uses the numbers of the run on screen.
    **Instructions.** Every run gives the model the active prompts and rule cards from the Manage Instructions tab and, for the cards you tick, their examples. There is no mode switch. A new run of a document replaces its earlier result. The older Static mode was removed; results it made stay on disk as a legacy, and a clean-up removes them.
-   **Rule cards.** The cards live only in the Studio's database, so Manage Instructions can export the active cards to a JSON file (keep it out of git: it holds the business's card text) and import such a file: a preview shows each card as new, changed, same or rejected, and saving adds new versions that are never activated. A catalog rule without a card is listed there with a "Create card" button that saves a draft; a draft cannot be activated until its `[TO WRITE]` lines are written, and a rule without an active card is left out of pass 3.
+   **Rule cards.** The cards live only in the Studio's database, so Manage Instructions can export the active cards to a JSON file (keep it out of git: it holds the business's card text) and import such a file: a preview shows each card as new, changed, same or rejected, and saving adds new versions that are inactive, except that a tick box can also activate the cards of rules that had no card yet (one check for the whole set; a card of a rule that already has versions is never activated by an import). A catalog rule without a card is listed there with a "Create card" button that saves a draft; a draft cannot be activated until its `[TO WRITE]` lines are written, and a rule without an active card is left out of pass 3.
 4. **Assign Rules, step 2: review result.** Every item with its lane, placement, reason, flags and agreement. Nothing is written to the document here.
 5. **Assign Rules, step 3: download for CMS.** The copy of the clean HTML with the applied rules, the applied controls and the applied child rows inside, ready for the later CMS import. A notice says how many controls and child rows were written, and any that were applied but could not be written (for example a cell that is no longer empty).
 
@@ -527,7 +527,7 @@ The model reads the examples as part of the instructions, so a bad example can c
 6. If the result is better, keep the example. If not, activate the card's earlier version again (or leave its examples unticked). Nothing else has to be undone.
 
 ## What is in this repository
-Code, unit tests, the routing configuration, the optional lineage manifest, comparison tools, a small synthetic test fixture, and the four module notes. There is one rule catalog, `KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json`; the processor, the shapes creator and the Studio all read it from there (or from `--catalog`), and `python tools/check_rule_catalog.py` reports any other copy that has drifted from it. The catalog and a seed of the rule cards (`Rule_Cards.json`, an export of the Studio) are tracked because the repository is private. After cloning, start the Studio, import the prompts, then import the seed in Manage Instructions (preview first); imported versions are saved inactive and each card is activated by hand.
+Code, unit tests, the routing configuration, the optional lineage manifest, comparison tools, a small synthetic test fixture, and the four module notes. There is one rule catalog, `KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json`; the processor, the shapes creator and the Studio all read it from there (or from `--catalog`), and `python tools/check_rule_catalog.py` reports any other copy that has drifted from it. The catalog and a seed of the rule cards (`Rule_Cards.json`, an export of the Studio) are tracked because the repository is private. After cloning, start the Studio, import the prompts, then import the seed in Manage Instructions (preview first, with "Also activate the cards of rules that have no card yet" ticked so the cards are usable at once).
 
 Not included, because it is proprietary or too large:
 - `KB_InputPackageProcessor/KB_InputPackages/`: the source documents.
@@ -539,7 +539,24 @@ Not included, because it is proprietary or too large:
 - `KB_Rules_Studio/KB_Work/`: the Studio's job records and logs, the title copies, and the KB builds it makes (`kb/`; several GB each).
 - `KB_Rules_Assigner/KB_Config/AzureOpenAI.config`: the Azure OpenAI settings with the API key. Create it locally; it is never committed.
 
-Without these the code builds and the unit tests run, but the full chain cannot. See "If the data is not in the repository" in each module note for the exact folders and files to supply.
+Without these the code builds and the unit tests run, but the full chain cannot. See "If the data is not in the repository" in each module note for the exact folders and files to supply. The root `.gitignore` lists these data folders, so data copied in is not picked up by `git status`.
+
+## First run from a clone
+Checked on a fresh clone: all four modules build and pass their tests (no test is skipped), and the Studio starts with no configuration.
+
+1. Build as in "Quick start" (the assigner is installed before the Studio is built).
+2. Start the Studio and open Manage Instructions. Press "Import the prompts", then open "Export and import of rule cards", choose `KB_Rules_Assigner\KB_Config\catalogs\Rule_Cards.json`, tick "Also activate the cards of rules that have no card yet", preview, and save. The 65 cards become active after one check.
+3. Get from the maintainer what is not in git (nothing below is created by the code):
+
+| Needed for | What | Where it goes |
+|---|---|---|
+| Assigning rules | A knowledge base: the backup of `kc_reference.db` (about 3 GB), which is the quick way, or the input packages to build it | `KB_Master_Shapes_Creator\KB_Work\kc_reference.db`, or the packages in `KB_InputPackageProcessor\KB_InputPackages\` (any folder works in the Studio's Knowledge Base workspace) |
+| Building a KB (always, even from the input packages) | `rule-metadata-dependency-inventory-3.json`; the `scope` stage stops without it | `KB_Master_Shapes_Creator\KB_Config\catalogs\` |
+| The four model passes | Azure OpenAI endpoint and key, either `AzureOpenAI.config` (`endpoint=` and `apiKey=` lines) or the variables `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` | `KB_Rules_Assigner\KB_Config\` |
+| A title to assign | A folder with an `Html` subfolder; any place on the machine | Chosen in Target Title Setup |
+| Comparing with the old database | `kc_inheritance.db` and `baseline\` | Only for the comparison tools |
+
+The Studio's own databases (`studio.db`, the assigner's `runs.db`) are created on first use.
 
 ## Quick start
 Requirements: JDK 25 and Maven. Python 3 is needed only for the small comparison tools described under "Tests" below, not to build or run anything else. Developed and run on Windows with PowerShell. On Windows also run `git config core.longpaths true` before cloning, because some input paths are long.

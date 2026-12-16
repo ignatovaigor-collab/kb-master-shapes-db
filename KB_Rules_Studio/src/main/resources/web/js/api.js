@@ -76,7 +76,7 @@ export const api = {
   instructionItem: (kind, key) => request(`/instructions/${kind}/${e(key)}`),
   missingInstructionCards: () => request("/instructions/cards/missing").then(d => d.items),
   exportCardsUrl: "/api/v1/instructions/cards/export",
-  importCards: (author, file, apply) => request("/instructions/cards/import", "POST", { author, file, apply }),
+  importCards: (author, file, apply, activateNew = false) => request("/instructions/cards/import", "POST", { author, file, apply, activateNew }),
   createCardDraft: (key, author) => request(`/instructions/cards/${e(key)}/draft`, "POST", { author }),
   builtInPrompt: key => request(`/instructions/prompts/${e(key)}/built-in`),
   instructionVersion: id => request(`/instructions/versions/${id}`),

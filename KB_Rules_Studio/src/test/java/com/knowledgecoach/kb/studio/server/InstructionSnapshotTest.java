@@ -48,6 +48,7 @@ class InstructionSnapshotTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private Path dir;
     private InstructionService service;
+    private final FakeLauncher launcher = new FakeLauncher();
 
     /** The cards file the Studio generates for these two blocks: R1 rated HIGH by the test KB, R2 NONE. */
     static String cards(String block1, String block2) {
@@ -109,7 +110,7 @@ class InstructionSnapshotTest {
         dir = temp;
         StudioConfig config = config(temp);
         StudioDatabase database = StudioDatabase.open(temp.resolve("work").resolve("studio.db"));
-        service = new InstructionService(config, new InstructionStore(database, MAPPER), new FakeLauncher(), MAPPER);
+        service = new InstructionService(config, new InstructionStore(database, MAPPER), launcher, MAPPER);
         service.importPrompts("ann");
         seedCards(service);
     }
@@ -275,6 +276,58 @@ class InstructionSnapshotTest {
         var again = service.importCards(MAPPER.createObjectNode().put("author", "ann").put("apply", true).set("file", file));
         assertEquals(0, again.path("created").asInt(), "the same file twice adds nothing");
         assertEquals(3, again.path("same").asInt(), "R1 and R3 are stored now, R2 is the active one");
+    }
+
+    @Test
+    void anImportCanMakeTheNewCardsActiveButNeverACardThatAlreadyHasVersions() throws Exception {
+        String block3 = "RULE CONTEXT - Third (R3)\nPurpose: Third.\nRULE GUIDANCE\n- Use when third.";
+        var file = MAPPER.createObjectNode().put("format", "kc-rule-cards/1");
+        file.putArray("cards").addObject().put("ruleId", "R3").put("body", block3);
+        file.withArray("cards").addObject().put("ruleId", "R1").put("body", BLOCK_1.replace("Do a thing.", "Do it well."));
+
+        var preview = service.importCards(MAPPER.createObjectNode().put("author", "ann").put("activateNew", true).set("file", file));
+        assertEquals(1, preview.path("willActivate").asInt(), "only R3 is new");
+        assertTrue(preview.path("items").get(0).path("activate").asBoolean());
+        assertFalse(preview.path("items").get(1).has("activate"), "R1 already has a card");
+        assertTrue(service.item("cards", "R3").path("active").isNull(), "a preview saves nothing");
+
+        var applied = service.importCards(MAPPER.createObjectNode().put("author", "ann").put("apply", true).put("activateNew", true).set("file", file));
+
+        assertEquals(2, applied.path("created").asInt());
+        assertEquals(1, applied.path("activated").asInt());
+        assertEquals(1, service.item("cards", "R3").path("active").path("versionNo").asInt());
+        assertEquals(1, service.item("cards", "R1").path("active").path("versionNo").asInt(), "the changed card stays inactive");
+        assertEquals(cards(BLOCK_1, BLOCK_2) + entry(3, "Third", "R3", "Other Rules", "NONE", block3), read(service.snapshot(Set.of()).cards()));
+    }
+
+    @Test
+    void aFailedCheckLeavesTheImportedNewCardsInactive() throws Exception {
+        String block3 = "RULE CONTEXT - Third (R3)\nPurpose: Third.\nRULE GUIDANCE\n- Use when third.";
+        var file = MAPPER.createObjectNode().put("format", "kc-rule-cards/1");
+        file.putArray("cards").addObject().put("ruleId", "R3").put("body", block3);
+        launcher.exitCodes.put("check-instructions", 1);
+
+        var applied = service.importCards(MAPPER.createObjectNode().put("author", "ann").put("apply", true).put("activateNew", true).set("file", file));
+
+        assertEquals(1, applied.path("created").asInt(), "the version is kept");
+        assertEquals(0, applied.path("activated").asInt());
+        assertTrue(applied.path("activationError").asText().contains("did not pass the check"));
+        assertTrue(service.item("cards", "R3").path("active").isNull());
+        assertEquals(1, service.item("cards", "R3").path("versions").size());
+    }
+
+    @Test
+    void aNewCardWithPlaceholdersIsSavedButNotActivatedByTheImport() throws Exception {
+        var file = MAPPER.createObjectNode().put("format", "kc-rule-cards/1");
+        file.putArray("cards").addObject().put("ruleId", "R3")
+                .put("body", "RULE CONTEXT - Third (R3)\nPurpose: Third.\nRULE GUIDANCE\n- [TO WRITE] When to use it.");
+
+        var applied = service.importCards(MAPPER.createObjectNode().put("author", "ann").put("apply", true).put("activateNew", true).set("file", file));
+
+        assertEquals(1, applied.path("created").asInt());
+        assertEquals(0, applied.path("willActivate").asInt());
+        assertEquals(0, applied.path("activated").asInt());
+        assertTrue(service.item("cards", "R3").path("active").isNull());
     }
 
     @Test
