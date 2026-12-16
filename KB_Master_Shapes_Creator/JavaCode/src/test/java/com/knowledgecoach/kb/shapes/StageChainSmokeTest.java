@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Runs prepare, import, routing and templates on the four-document synthetic fixture. The input build comes
  * from the KB_InputPackageProcessor jar, so the test is skipped when that jar has not been built or the
- * rule catalog is not in this clone.
+ * shared rule catalog (KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json) is not in this clone.
  * The later analysis stages need rules and are not covered here.
  */
 class StageChainSmokeTest {
@@ -28,7 +28,8 @@ class StageChainSmokeTest {
     private static final Path PROCESSOR_JAR = MODULE.resolveSibling("KB_InputPackageProcessor")
             .resolve("JavaCode/target/kb-input-package-processor.jar");
     private static final Path FIXTURE = MODULE.resolve("test_fixtures/fifth_title");
-    private static final Path CATALOG = MODULE.resolve("KB_Config/catalogs/Rule_Catalog.json");
+    private static final Path CATALOG = MODULE.resolveSibling("KB_Rules_Assigner")
+            .resolve("KB_Config/catalogs/Rule_Catalog.json");
 
     @TempDir
     Path dir;
@@ -38,7 +39,8 @@ class StageChainSmokeTest {
         copyTree(FIXTURE.resolve("CommercialTitle_Synthetic_input"), packages);
         Process process = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-jar",
-                PROCESSOR_JAR.toString(), "all", "--root", dir.resolve("pkg").toString(), "--build-id", "syn-only")
+                PROCESSOR_JAR.toString(), "all", "--root", dir.resolve("pkg").toString(), "--build-id", "syn-only",
+                "--catalog", CATALOG.toString())
                 .redirectErrorStream(true)
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .start();
@@ -48,10 +50,9 @@ class StageChainSmokeTest {
 
     private Path configRoot() throws Exception {
         Path root = dir.resolve("root");
-        Files.createDirectories(root.resolve("KB_Config/catalogs"));
+        Files.createDirectories(root.resolve("KB_Config"));
         Files.writeString(root.resolve("KB_Config/routing.json"),
                 "{\"titles\":[{\"title\":\"Synthetic\",\"nativePrefixes\":[\"SYN\",\"KBS\"]}],\"sharedKbcrTitles\":[]}");
-        Files.copy(CATALOG, root.resolve("KB_Config/catalogs/Rule_Catalog.json"));
         return root;
     }
 
@@ -59,6 +60,7 @@ class StageChainSmokeTest {
         List<String> args = new ArrayList<>(List.of("--root", root.toString(), "--work", work.toString(), command));
         if (command.equals("prepare")) args.addAll(List.of("--build-dir", buildDir.toString()));
         else args.addAll(List.of("--build", "syn-only"));
+        if (command.equals("import")) args.addAll(List.of("--catalog", CATALOG.toString()));
         assertEquals(0, Main.run(args.toArray(String[]::new)), command + " failed");
     }
 
@@ -81,7 +83,7 @@ class StageChainSmokeTest {
     @Test
     void buildsShapesAnchorsAndRoutesDeterministically() throws Exception {
         assumeTrue(Files.isRegularFile(PROCESSOR_JAR), "build KB_InputPackageProcessor first");
-        assumeTrue(Files.isRegularFile(CATALOG), "KB_Config/catalogs/Rule_Catalog.json is not in this clone");
+        assumeTrue(Files.isRegularFile(CATALOG), "KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json is not in this clone");
         Path buildDir = buildInput();
         Path root = configRoot();
 

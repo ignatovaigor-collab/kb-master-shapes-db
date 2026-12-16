@@ -11,17 +11,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Matches Word document comment text to rules in the Rule_Catalog.json.
- *
- * Word comments (authored by "Rule", "Diagnostics", etc.) use free-form text
- * that does NOT exactly match the catalog's humanReadableName. This class uses
- * multiple fuzzy-matching strategies:
- *   1. Exact match (case-insensitive)
- *   2. Normalized token overlap (ignoring parenthetical variants)
- *   3. Keyword-based scoring against rule names and descriptions
- *   4. Category-level fallback (e.g., comment author "Diagnostics" → Diagnostics category)
- *
- * If no match can be found with sufficient confidence, the result is marked as UNMATCHED.
+ * Purpose: matches Word comment text to rules of Rule_Catalog.json; the free-form text rarely equals a rule name.
+ * Place: used on the Word path before HTML enrichment; tries exact name, keyword pattern, name prefix, token overlap.
+ * Contract: a match below the confidence threshold becomes the Undetermined sentinel, so an analyst can reclassify it.
+ * Verification: no automated test covers the strategies or the sentinel yet.
  */
 public class RuleCatalogMatcher {
 
@@ -55,17 +48,6 @@ public class RuleCatalogMatcher {
     private RuleCatalogMatcher(JsonNode root) {
         this.categoryIdToName = loadCategories(root);
         this.rules = loadRules(root);
-    }
-
-    /** Loads the catalog bundled on the classpath, so no working-directory path is needed. */
-    public RuleCatalogMatcher() throws IOException {
-        this(bundledCatalog());
-    }
-
-    private static InputStream bundledCatalog() throws IOException {
-        InputStream resource = RuleCatalogMatcher.class.getResourceAsStream("/reference/Rule_Catalog.json");
-        if (resource == null) throw new IOException("Bundled Rule_Catalog.json resource is missing");
-        return resource;
     }
 
     // ===== Data classes =====
@@ -449,7 +431,8 @@ public class RuleCatalogMatcher {
     // ===== Main for testing =====
 
     public static void main(String[] args) throws Exception {
-        RuleCatalogMatcher matcher = new RuleCatalogMatcher();
+        if (args.length != 1) throw new IllegalArgumentException("Usage: RuleCatalogMatcher <Rule_Catalog.json>");
+        RuleCatalogMatcher matcher = new RuleCatalogMatcher(new File(args[0]));
         System.out.println("Loaded " + matcher.getRules().size() + " rules from catalog.");
         System.out.println("Categories: " + matcher.getCategoryIdToName().values());
 

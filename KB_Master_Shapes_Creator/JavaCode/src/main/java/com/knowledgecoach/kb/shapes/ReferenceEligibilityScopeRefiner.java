@@ -491,13 +491,19 @@ public final class ReferenceEligibilityScopeRefiner {
                     WHERE build_id=? AND transfer_scope='WITHIN_LINEAGE'
                       AND eligibility_class<>'INSUFFICIENT_EVIDENCE'""", buildId));
         }
-        addEqual(result, "catalog_reconciliation_total", 8,
+        long historicalMissing = scalar(connection, """
+                SELECT COUNT(DISTINCT rule_id) FROM ref_rule_instance WHERE build_id=?
+                  AND rule_id NOT IN (SELECT rule_id FROM ref_rule_catalog_snapshot WHERE build_id=?)""", buildId, buildId);
+        long catalogWithoutHistory = scalar(connection, """
+                SELECT COUNT(*) FROM ref_rule_catalog_snapshot WHERE build_id=?
+                  AND rule_id NOT IN (SELECT rule_id FROM ref_rule_instance WHERE build_id=?)""", buildId, buildId);
+        addEqual(result, "catalog_reconciliation_total", historicalMissing + catalogWithoutHistory,
                 scalar(connection, "SELECT COUNT(*) FROM ref_rule_catalog_reconciliation WHERE build_id=?", buildId));
-        addEqual(result, "catalog_reconciliation_historical_missing", 4, scalar(connection, """
+        addEqual(result, "catalog_reconciliation_historical_missing", historicalMissing, scalar(connection, """
                 SELECT COUNT(*) FROM ref_rule_catalog_reconciliation WHERE build_id=?
                   AND issue_type='HISTORICAL_NOT_IN_CATALOG'
                   AND decision='CATALOG_ADDITION_CANDIDATE'""", buildId));
-        addEqual(result, "catalog_reconciliation_no_history", 4, scalar(connection, """
+        addEqual(result, "catalog_reconciliation_no_history", catalogWithoutHistory, scalar(connection, """
                 SELECT COUNT(*) FROM ref_rule_catalog_reconciliation WHERE build_id=?
                   AND issue_type='CATALOG_WITHOUT_HISTORY'
                   AND decision='NO_HISTORICAL_EVIDENCE'""", buildId));
@@ -570,10 +576,13 @@ public final class ReferenceEligibilityScopeRefiner {
                     .append(escape(row.ruleName)).append(" | ").append(row.issueType)
                     .append(" | ").append(row.decision).append(" |\n");
         }
-        report.append("\nThe four historical-only IDs occur in real assignments and in the dependency ")
-                .append("inventory, but not in the main or expanded catalogs. No alias was inferred. They ")
-                .append("must be added to the authoritative catalogs using their existing IDs. The four ")
-                .append("catalog-only rules remain valid definitions with no empirical support in this corpus.\n\n")
+        long historicalOnly = result.reconciliations.stream()
+                .filter(row -> "HISTORICAL_NOT_IN_CATALOG".equals(row.issueType)).count();
+        long catalogOnly = result.reconciliations.size() - historicalOnly;
+        report.append("\nThe ").append(historicalOnly).append(" historical-only IDs occur in real assignments but not ")
+                .append("in the catalog. No alias was inferred. They must be added to the catalog using their ")
+                .append("existing IDs. The ").append(catalogOnly).append(" catalog-only rules remain valid definitions ")
+                .append("with no empirical support in this corpus.\n\n")
                 .append("## Strongest scope-specific review signals\n\n")
                 .append("| Rule | Method | Scope | Confidence |\n|---|---|---|---:|\n");
         result.decisions.stream().filter(row -> "REVIEW_ONLY".equals(row.eligibilityClass)

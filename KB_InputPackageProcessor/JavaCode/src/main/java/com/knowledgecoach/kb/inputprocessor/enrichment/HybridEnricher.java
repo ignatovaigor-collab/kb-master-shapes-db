@@ -24,14 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 1: per-document hybrid enrichment.
- *
- * <p>A document with both Word and annotated HTML follows the Word-to-canonical plus
- * HTML-enrichment path. An annotated HTML document without a Word twin follows the HTML-only
- * path. Word-only documents are recorded as skipped because they carry no human rule labels.
- * The corpus is built in {@code Enriched.building} and published as {@code Enriched} only after
- * every document succeeds and its complete {@code script#rules} array is proven identical in the
- * serialized output.</p>
+ * Purpose: step 1, per-document enrichment: Word plus HTML, or HTML only; a Word-only document is skipped.
+ * Place: builds the corpus in Enriched.building and publishes it as Enriched only after every document succeeds.
+ * Contract: the complete script#rules array must be identical in the serialized output, or the build fails.
+ * Verification: PipelineSmokeTest.
  */
 public final class HybridEnricher {
 
@@ -46,7 +42,8 @@ public final class HybridEnricher {
      * Enriches every annotated document listed in the source manifest into
      * {@code <stagingRoot>/Enriched/<Title>/<FAMILY>/<CODE>_enriched.json}.
      */
-    public static EnrichmentManifest enrich(SourceInventory.Manifest source, Path sourceManifestPath) throws Exception {
+    public static EnrichmentManifest enrich(SourceInventory.Manifest source, Path sourceManifestPath, Path ruleCatalog)
+            throws Exception {
         if (!SourceInventory.STATUS_COMPLETE.equals(source.status)
                 || source.blockingIssues == null || !source.blockingIssues.isEmpty()) {
             throw new IllegalStateException("Source inventory is not publishable: " + source.status);
@@ -73,7 +70,7 @@ public final class HybridEnricher {
         result.skippedWordOnlyDocuments = source.totals.wordOnlyDocuments;
 
         Files.createDirectories(buildingRoot);
-        RuleCatalogMatcher matcher = new RuleCatalogMatcher();
+        RuleCatalogMatcher matcher = new RuleCatalogMatcher(ruleCatalog.toFile());
 
         for (SourceInventory.PackageEntry pkg : source.packages) {
             for (SourceInventory.DocumentEntry sourceDoc : pkg.documents) {

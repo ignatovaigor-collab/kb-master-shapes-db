@@ -9,6 +9,9 @@ Commands
 
 Options
   --package <name>   Limit process to one package.
+  --catalog <file>   The rule catalog, Rule_Catalog.json, used by process and all. Default:
+                     ..\KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json (beside this folder).
+                     The processor has no catalog of its own; it stops when the file is missing.
   --build-id <id>    Build ID. Default: kb-<UTC yyyyMMddTHHmmssZ>, for example kb-20261208T201500Z.
   --force            Delete and recreate the package output folders before processing.
   --verbose          Show the legacy enricher and Log4j console output.

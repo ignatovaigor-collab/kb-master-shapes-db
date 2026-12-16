@@ -74,6 +74,8 @@ cd JavaCode; mvn package; cd ..
 java -jar JavaCode\target\kb-input-package-processor.jar all --force
 ```
 
+The rule catalog is read from `..\KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json`; pass `--catalog <file>` to use another path.
+
 `--force` is needed because `process` skips a package whose output already reports success, and the tracked outputs point to someone else's paths. It recreates the `KB_OutputResults\*_output` folders, so `git status` shows them as modified. Do not commit them; `git restore KB_OutputResults` puts them back. The new build is `KB_OutputResults\staging\<buildId>`, and the tracked build stays beside it. Hand the new build to [KB_Master_Shapes_Creator](../KB_Master_Shapes_Creator/KB_Master_Shapes_Creator.md).
 
 ## If the data is not in the repository
@@ -84,7 +86,7 @@ KB_InputPackageProcessor\KB_InputPackages\CommercialTitle_<Title>_input\   (Html
 ```
 
 - `process` reads every `*_input` folder in `KB_InputPackages`. `KB_OutputResults` is created by the run.
-- The rule catalog is bundled in the jar (`JavaCode\src\main\resources\reference\Rule_Catalog.json`). If the repository leaves it out, supply that file before `mvn package`, because Word comment matching fails without it.
+- The processor does not read a catalog of its own. `process` and `all` read the shared `KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json` (or the file given with `--catalog`) and stop when it is missing, because Word comment matching fails without it. The file is tracked in this repository, so it comes with the clone. The old 49-rule copy that was bundled under `JavaCode\src\main\resources\reference` has been removed, so the jar carries no catalog; `python ..\tools\check_rule_catalog.py` reports any copy that comes back.
 - Run `all` without `--force`, because there are no tracked outputs to replace.
 - A clone does not carry the maintainer's local `.git\info\exclude`, so once the data is copied in, `git status` lists it as untracked and `git add .` would add it. Right after cloning, add the exclude lines listed in the [KB_Master_Shapes_Creator note](../KB_Master_Shapes_Creator/KB_Master_Shapes_Creator.md) to `.git\info\exclude` in the repository root, and add files by name rather than with `.`.
 

@@ -11,16 +11,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Command line entry point for the reference-build stages that produce routes, shapes and anchors
- * (and the analysis stages that build on them) into a database of its own.
- *
- * <pre>
- *   prepare      copy an input build folder into the work folder
- *   init-db      create the database and apply all schema migrations
- *   import ... bundles   one stage each, in pipeline order
- *   chain        import through bundles for one prepared build
- *   all          prepare, then chain
- * </pre>
+ * Purpose: command line entry of the shapes creator: one command per stage, plus chain and all.
+ * Place: prepare copies an input build; init-db applies the migrations; import to bundles are the stages in order.
+ * Contract: chain is import through bundles; all is prepare, then chain; import and scope need the shared rule catalog.
+ * Verification: MainTest, StageChainSmokeTest.
  */
 public final class Main {
 
@@ -45,6 +39,7 @@ public final class Main {
             }
             if (options.command == null) throw new IllegalArgumentException("A command is required");
             Workspace workspace = Workspace.resolve(options);
+            if (options.command.equals("all") || options.command.equals("chain")) workspace.ruleCatalog(options);
 
             switch (options.command) {
                 case "prepare" -> prepare(options, workspace);
@@ -95,10 +90,14 @@ public final class Main {
                     System.out.println("  schema version " + database.currentSchemaVersion());
                 }
             }
-            case "import" -> ReferenceCorpusImporter.main(new String[] {
-                    "--manifest", workspace.workBuild(build).resolve("source_manifest.json").toString(),
-                    "--db", db,
-                    "--catalog", workspace.configFile("catalogs/Rule_Catalog.json").toString()});
+            case "import" -> {
+                Path catalog = workspace.ruleCatalog(options);
+                System.out.println("  catalog: " + describe(catalog));
+                ReferenceCorpusImporter.main(new String[] {
+                        "--manifest", workspace.workBuild(build).resolve("source_manifest.json").toString(),
+                        "--db", db,
+                        "--catalog", catalog.toString()});
+            }
             case "lineage" -> {
                 if (options.lineageManifest == null) {
                     System.out.println("  skipped (no --lineage-manifest)");
@@ -114,12 +113,16 @@ public final class Main {
             case "templates" -> ReferenceTemplateBuilder.main(withLegacy(options, new String[] {
                     "--db", db, "--build", build}));
             case "invariance" -> ReferenceInvarianceAnalyzer.main(new String[] {"--db", db, "--build", build});
-            case "scope" -> ReferenceEligibilityScopeRefiner.main(new String[] {
-                    "--db", db, "--build", build,
-                    "--main-catalog", workspace.configFile("catalogs/Rule_Catalog.json").toString(),
-                    "--expanded-catalog", workspace.configFile("catalogs/Expanded_Rule_Catalog.json").toString(),
-                    "--dependency-inventory",
-                    workspace.configFile("catalogs/rule-metadata-dependency-inventory-3.json").toString()});
+            case "scope" -> {
+                Path catalog = workspace.ruleCatalog(options);
+                System.out.println("  catalog: " + describe(catalog));
+                ReferenceEligibilityScopeRefiner.main(new String[] {
+                        "--db", db, "--build", build,
+                        "--main-catalog", catalog.toString(),
+                        "--expanded-catalog", catalog.toString(),
+                        "--dependency-inventory",
+                        workspace.configFile("catalogs/rule-metadata-dependency-inventory-3.json").toString()});
+            }
             case "recipes" -> ReferenceRecipeEligibilityAnalyzer.main(new String[] {"--db", db, "--build", build});
             case "bundles" -> ReferenceTransferBundleAnalyzer.main(new String[] {"--db", db, "--build", build});
             case "verify" -> {
@@ -136,6 +139,13 @@ public final class Main {
             default -> throw new IllegalArgumentException("Unknown stage: " + stage);
         }
         System.out.printf("  done in %.1f s%n", (System.nanoTime() - started) / 1e9);
+    }
+
+    /** Path, rule count and short SHA-256, so a job log shows which catalog a build was made from. */
+    private static String describe(Path catalog) throws Exception {
+        int rules = new ObjectMapper().readTree(catalog.toFile()).path("rules").size();
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(catalog));
+        return catalog + " (" + rules + " rules, sha256 " + java.util.HexFormat.of().formatHex(digest).substring(0, 12) + ")";
     }
 
     private static String[] withLegacy(Options options, String[] args) {
@@ -161,6 +171,8 @@ public final class Main {
         System.out.println("  Commands: prepare, init-db, import, lineage, routing, templates, invariance,");
         System.out.println("            scope, recipes, bundles, verify, validate, publish-check, chain, all");
         System.out.println("  --root <dir>              module folder holding KB_Config (default: current folder or its parent)");
+        System.out.println("  --catalog <file>          the rule catalog, Rule_Catalog.json, for import and scope (default:");
+        System.out.println("                            ../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json beside the root)");
         System.out.println("  --work <dir>              work folder (default: <root>/KB_Work)");
         System.out.println("  --db <file>               database (default: <work>/kc_reference.db)");
         System.out.println("  --build-dir <dir>         input build folder, .../staging/<buildId> (prepare, all)");
@@ -175,6 +187,7 @@ public final class Main {
     private static final class Options {
         String command;
         Path root;
+        Path catalog;
         Path work;
         Path db;
         Path buildDir;
@@ -190,6 +203,7 @@ public final class Main {
             for (int i = 0; i < args.length; i++) {
                 switch (args[i]) {
                     case "--root" -> options.root = Path.of(value(args, ++i, "--root"));
+                    case "--catalog" -> options.catalog = Path.of(value(args, ++i, "--catalog"));
                     case "--work" -> options.work = Path.of(value(args, ++i, "--work"));
                     case "--db" -> options.db = Path.of(value(args, ++i, "--db"));
                     case "--build-dir" -> options.buildDir = Path.of(value(args, ++i, "--build-dir"));
@@ -240,6 +254,16 @@ public final class Main {
         Path configFile(String relative) {
             Path file = root.resolve("KB_Config").resolve(relative);
             if (!Files.isRegularFile(file)) throw new IllegalArgumentException("Missing config file: " + file);
+            return file;
+        }
+
+        /** The one rule catalog of the system: --catalog, or the assigner's file beside this module. */
+        Path ruleCatalog(Options options) {
+            Path file = options.catalog != null ? options.catalog.toAbsolutePath().normalize()
+                    : root.resolveSibling("KB_Rules_Assigner").resolve("KB_Config/catalogs/Rule_Catalog.json").normalize();
+            if (!Files.isRegularFile(file)) {
+                throw new IllegalArgumentException("Rule catalog not found: " + file + " (pass --catalog <file>)");
+            }
             return file;
         }
 

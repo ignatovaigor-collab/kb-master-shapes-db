@@ -8,13 +8,14 @@ Command-line entry point and folder layout. It turns `KB_InputPackages/<name>_in
 - **`process`:** For each input package, run inventory and enrichment and write `KB_OutputResults/<name>_output`.
 - **`build`:** Combine the processed packages into `KB_OutputResults/staging/<buildId>` and audit it. The default build ID is `kb-<UTC yyyyMMdd'T'HHmmss'Z'>`.
 - **`all`:** `process`, then `build`. `build` runs only if every package succeeded.
-- **Options:** `--root`, `--package` (repeatable), `--build-id`, `--force`, `--verbose`, `--help`.
+- **Options:** `--root`, `--catalog`, `--package` (repeatable), `--build-id`, `--force`, `--verbose`, `--help`.
+- **Rule catalog:** `process` and `all` read the rule catalog from `--catalog`, or from `KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json` beside the root. The processor keeps no catalog of its own. A missing file stops the run with exit code 2 before anything is written, and the console shows the catalog path, rule count and a short SHA-256.
 
 ## Class responsibilities
 
 Class | What it owns
 
-`Main` | Argument parsing, root-folder resolution (current folder, its parent, or `--root`), console summary, exit codes (0 ok, 1 failure, 2 bad arguments).
+`Main` | Argument parsing, root-folder resolution (current folder, its parent, or `--root`), rule catalog resolution, console summary, exit codes (0 ok, 1 failure, 2 bad arguments).
 
 `Layout` | The on-disk contract: input, output and build paths, package discovery, and the package-name-to-title rule (`CommercialTitle_Audit` becomes `Audit`).
 
@@ -42,4 +43,4 @@ Package | Direction and purpose
 - Input folders are never modified.
 
 ## Tests
-`LayoutTest` (discovery, title mapping) and `PipelineSmokeTest` (process, skip and build end to end).
+`LayoutTest` (discovery, title mapping), `PipelineSmokeTest` (process, skip and build end to end) and `MainCatalogTest` (the catalog option and its refusal).

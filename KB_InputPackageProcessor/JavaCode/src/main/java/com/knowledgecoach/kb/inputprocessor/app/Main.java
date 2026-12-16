@@ -2,7 +2,10 @@ package com.knowledgecoach.kb.inputprocessor.app;
 
 import com.knowledgecoach.kb.inputprocessor.audit.CompletenessAuditor;
 import com.knowledgecoach.kb.inputprocessor.build.BuildAssembler;
+import com.knowledgecoach.kb.inputprocessor.canonical.RuleCatalogMatcher;
+import com.knowledgecoach.kb.inputprocessor.common.Hashing;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -12,13 +15,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Command line entry point.
- *
- * <pre>
- *   process  steps 0 and 1 for each package: KB_InputPackages/&lt;name&gt;_input -> KB_OutputResults/&lt;name&gt;_output
- *   build    combine the processed packages into KB_OutputResults/staging/&lt;buildId&gt; and run the audit (step 2)
- *   all      process, then build
- * </pre>
+ * Purpose: command line entry: process (steps 0 and 1), build (step 2 audit and staging) or all.
+ * Place: process maps KB_InputPackages/&lt;name&gt;_input to KB_OutputResults/&lt;name&gt;_output; build merges them.
+ * Contract: exits 1 when no *_input package is found; process and all need the shared rule catalog (exit 2 without it).
+ * Verification: PipelineSmokeTest, MainCatalogTest.
  */
 public final class Main {
 
@@ -47,9 +47,12 @@ public final class Main {
 
             boolean ok = true;
             if (options.command.equals("process") || options.command.equals("all")) {
+                Path catalog = options.resolveCatalog(layout.root());
+                System.out.println("[catalog] " + catalog + " (" + new RuleCatalogMatcher(catalog.toFile()).getRules().size()
+                        + " rules, sha256 " + Hashing.sha256(catalog).substring(0, 12) + ")");
                 for (Layout.PackageRef pkg : packages) {
                     System.out.println("[process] " + pkg.name() + " (title " + pkg.title() + ")");
-                    PackageProcessor.Result result = PackageProcessor.process(layout, pkg, options.force, options.verbose);
+                    PackageProcessor.Result result = PackageProcessor.process(layout, pkg, catalog, options.force, options.verbose);
                     System.out.println("  " + result.status() + ": " + result.message());
                     if (result.status() == PackageProcessor.Status.FAILED) ok = false;
                 }
@@ -83,6 +86,8 @@ public final class Main {
         System.out.println("Usage: kb-input-package-processor <process|build|all> [options]");
         System.out.println("  --root <dir>       folder holding KB_InputPackages and KB_OutputResults");
         System.out.println("                     (default: current folder, or its parent)");
+        System.out.println("  --catalog <file>   the rule catalog, Rule_Catalog.json, for process/all (default:");
+        System.out.println("                     ../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json beside the root)");
         System.out.println("  --package <name>   only this package (the folder name without _input); repeatable");
         System.out.println("  --build-id <id>    build folder name for 'build'/'all' (default kb-<UTC time>)");
         System.out.println("  --force            delete and redo existing package outputs");
@@ -93,6 +98,7 @@ public final class Main {
     private static final class Options {
         String command;
         Path root;
+        Path catalog;
         final Set<String> packages = new LinkedHashSet<>();
         String buildId;
         boolean force;
@@ -105,6 +111,7 @@ public final class Main {
                 switch (args[i]) {
                     case "process", "build", "all" -> options.command = args[i];
                     case "--root" -> options.root = Path.of(value(args, ++i, "--root"));
+                    case "--catalog" -> options.catalog = Path.of(value(args, ++i, "--catalog"));
                     case "--package" -> options.packages.add(value(args, ++i, "--package"));
                     case "--build-id" -> {
                         options.buildId = value(args, ++i, "--build-id");
@@ -130,6 +137,16 @@ public final class Main {
             if (Layout.isRoot(cwd)) return cwd;
             if (cwd.getParent() != null && Layout.isRoot(cwd.getParent())) return cwd.getParent();
             throw new IllegalArgumentException("Cannot find KB_InputPackages; pass --root <dir>");
+        }
+
+        /** The one rule catalog of the system: --catalog, or the assigner's file beside this module. */
+        Path resolveCatalog(Path root) {
+            Path file = catalog != null ? catalog.toAbsolutePath().normalize()
+                    : root.resolveSibling("KB_Rules_Assigner").resolve("KB_Config/catalogs/Rule_Catalog.json").normalize();
+            if (!Files.isRegularFile(file)) {
+                throw new IllegalArgumentException("Rule catalog not found: " + file + " (pass --catalog <file>)");
+            }
+            return file;
         }
 
         private static String value(String[] args, int index, String option) {

@@ -31,12 +31,12 @@ Stage | Reads | Writes | Time on the real corpus
 --- | --- | --- | ---
 `prepare` | input build | work copy under `KB_Work\staging\<buildId>` | not timed
 `init-db` | | empty database, schema migrations | not timed
-`import` | manifests, enriched files, `Rule_Catalog.json` | documents, objects, controls, rules, parameters, comments | 267 s with `lineage`
+`import` | manifests, enriched files, the shared rule catalog | documents, objects, controls, rules, parameters, comments | 267 s with `lineage`
 `lineage` | reviewed lineage manifest (optional, skipped without it) | lineage edges | included above
 `routing` | documents, `routing.json` | prefix routes, form routes, shared and AID memberships, `MASTER_SHAPES` routing export | 5 s
 `templates` | routes, documents | shapes, shape sources, anchors, shape and anchor rules, `MASTER_SHAPES` export | about 2 min
 `invariance` | shapes, rules | rule invariance and transfer eligibility | 8 s
-`scope` | the three catalogs | scope eligibility, catalog reconciliation | 5 s
+`scope` | the shared rule catalog and the dependency inventory | scope eligibility, catalog reconciliation | 5 s
 `recipes` | invariance, scope | rule recipes and their scope eligibility | 52 s
 `bundles` | recipes | transfer bundles, components, scope | 29 s
 `verify` | two databases with the same build ID | `deterministic_rebuild_manifest.json` | not timed
@@ -70,7 +70,7 @@ Path | Content
 --- | ---
 `JavaCode/` | Maven project, Java 25. Jar: `JavaCode\target\kb-master-shapes-creator.jar`.
 `KB_Config/routing.json` | Titles and form-code prefixes (see "Adding a title").
-`KB_Config/catalogs/` | `Rule_Catalog.json`, `Expanded_Rule_Catalog.json`, `rule-metadata-dependency-inventory-3.json`. Hash-checked copies of the old files.
+`KB_Config/catalogs/` | `rule-metadata-dependency-inventory-3.json`, read by `scope`. The rule catalog is not kept here: `import` and `scope` read the shared `../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json` (or `--catalog <file>`), the same file the processor and the assigner read. `Rule_Catalog.json` and `Expanded_Rule_Catalog.json` used to sit in this folder as old copies; they have been removed and nothing reads them, and `python ..\tools\check_rule_catalog.py` reports any copy that comes back.
 `KB_Config/lineage/` | Reviewed lineage decisions of the 2025 source, kept only for parity with the old DB (see "Lineage").
 `KB_Work/` | Default work folder: `kc_reference.db` and `staging/<buildId>/` with the work copy, reports and exports. The database and `Enriched/` are not tracked; the rest is (see "Git").
 `tools/` | `snapshot_old_db.py` (counts from the old DB), `compare_dbs.py`, `compare_exports.py`, `test_compare_tools.py`.
@@ -101,6 +101,7 @@ java -jar $jar publish-check --approval KB_Work\staging\kb-20261208T205903Z\vali
 Option | Meaning
 --- | ---
 `--root <dir>` | Folder holding `KB_Config`. Default: the current folder or its parent.
+`--catalog <file>` | The rule catalog for `import` and `scope`. Default: `../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json` beside the root. Exit code 2 when the file is missing. The path, rule count and a short SHA-256 are printed.
 `--work <dir>` | Work folder. Default: `<root>\KB_Work`.
 `--db <file>` | Database. Default: `<work>\kc_reference.db`.
 `--build-dir <dir>` | Input build folder, `.../staging/<buildId>` (`prepare`, `all`).
@@ -119,12 +120,16 @@ Add an entry to `KB_Config/routing.json` and, if the title shares KBCR forms, li
 { "title": "Synthetic", "nativePrefixes": ["SYN", "KBS"] }
 ```
 
-Then add the package to `KB_InputPackages`, rerun KB_InputPackageProcessor `all` for a new build, and rerun this module. No code change is needed. Routing expectations (route counts, memberships, KBCR groups) are derived from the config. `test_fixtures/fifth_title` is a worked example: with it the four existing titles keep all 752 shapes, 53,417 anchors and recipes, and three new shapes and 24 new anchors appear.
+Then add the package to `KB_InputPackages`, rerun KB_InputPackageProcessor `all` for a new build, and rerun this module. No code change is needed for routing. Routing expectations (route counts, memberships, KBCR groups) are derived from the config. `test_fixtures/fifth_title` is a worked example: with it the four existing titles keep all 752 shapes, 53,417 anchors and recipes, and three new shapes and 24 new anchors appear.
+
+Limit: `scope` checks the catalog reconciliation against the build's own tables: its total must equal the historical rules missing from the catalog plus the catalog rules without history, and each part must match its own count (`ReferenceEligibilityScopeRefiner`). With the 49-rule catalog of the old corpus that was 8 rows (4 + 4); the number follows the catalog and the corpus, so a different catalog changes it without a code change. A rule that occurs in documents but is missing from the catalog can never be `TRANSFER_ELIGIBLE`. `scope` gives the same file as both main and expanded catalog, so `presentInExpandedCatalog` in the reconciliation evidence always equals `presentInMainCatalog`.
 
 ## Lineage
 No stage here decides lineage. Preparation has no analyst, and the only automatic cross-title decision is the `KBCR` check in `routing`: the same code, description and rule profile with at least 0.80 table coverage gives `VERIFIED_SHARED`. AID forms always stay per title.
 
 The lineage tables exist in the schema and the `lineage` stage can load reviewed decisions into them, but it runs only when `--lineage-manifest` is given. The one entry in `KB_Config/lineage` (Compilations `AID-201` as parent of `AID-202`) is a decision recorded in the old pipeline. Pass it only to reproduce the old DB. Without it the lineage tables stay empty, which is correct for a new corpus.
+
+The shipped manifest holds one external edge and no internal edges. The `scope`, `recipes` and `bundles` stages count only confirmed internal edges (`ref_document_lineage_edge`). With one, `scope` skips its `scope_no_lineage_evidence_means_insufficient` validation and `recipes` stops because it requires that row. Internal lineage is therefore not supported by the chain as written.
 
 The later analyst step that confirms the best matching document is outside this module. The Studio's runtime engine reads a `CONFIRMED` row from `ref_external_lineage_edge` for the chosen parent when one exists. Otherwise it records the analyst's decision for that run.
 
@@ -159,7 +164,7 @@ Stage classes are copies of `Word2HTML.inheritance` with the package changed to 
 
 ## Key rules
 - Pre-existing folders are copied, not modified. The input build is copied by `prepare` (enriched files are hard-linked).
-- Builds are immutable and cover the whole corpus. A build ID is created once; a change gives a new build.
+- Builds cover the whole corpus. A build ID is created once; a change gives a new build. The database does not enforce this: each stage rewrites its own tables while the build is `STAGING`, and only `PUBLISHED` and `SUPERSEDED` builds are refused by `requireMutableBuild`.
 - Stage tools are never pointed at the old database.
 - `--publish` is not exposed. Publishing stays a separate, human-approved step.
 - Never edit an existing schema migration in `InheritanceMigrations.java`. Every database records the checksum of each migration it applied, so a changed migration makes all existing databases fail with "Migration checksum changed". Add a new migration at the end instead.
@@ -213,12 +218,12 @@ Some repositories (for example a personal test copy) leave out the proprietary d
 
 ```
 KB_InputPackageProcessor\KB_InputPackages\CommercialTitle_<Title>_input\   (Html\, Metadata\, Word\ in each)
-KB_Master_Shapes_Creator\KB_Config\catalogs\Rule_Catalog.json
-KB_Master_Shapes_Creator\KB_Config\catalogs\Expanded_Rule_Catalog.json
 KB_Master_Shapes_Creator\KB_Config\catalogs\rule-metadata-dependency-inventory-3.json
 ```
 
-- Without the three catalogs, `import` and `scope` stop with "Missing config file", and `StageChainSmokeTest` is skipped.
+The shared rule catalog, `KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json`, is tracked in this repository, so it comes with the clone.
+
+- Without the shared catalog, `import` and `scope` stop with "Rule catalog not found", and `StageChainSmokeTest` is skipped. Without the dependency inventory, `scope` stops with "Missing config file".
 - `KB_OutputResults` and `KB_Work` are created by the runs. `baseline\` is only a record for comparisons and is not needed to run.
 - Then follow "Getting started from a clone" without `--force`, because there are no tracked outputs to replace.
 - A clone does not carry the maintainer's local `.git\info\exclude`, so once the data is copied in, `git status` lists it as untracked and `git add .` would add it. Right after cloning, add these lines to `.git\info\exclude` in the repository root (the folder that holds both modules), and add files by name rather than with `.`:

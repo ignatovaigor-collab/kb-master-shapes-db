@@ -54,6 +54,19 @@ class MainTest {
     }
 
     @Test
+    void importAndScopeNeedTheSharedCatalog() throws Exception {
+        Files.createDirectories(dir.resolve("KB_Config"));
+        String root = dir.toString();
+        assertEquals(2, Main.run(new String[] {"--root", root, "--build", "b1", "--catalog", dir.resolve("missing.json").toString(), "import"}));
+        assertEquals(2, Main.run(new String[] {"--root", root, "--build", "b1", "--catalog", dir.resolve("missing.json").toString(), "scope"}));
+        assertEquals(2, Main.run(new String[] {"--root", root, "--build", "b1", "import"}),
+                "no catalog of its own: the default is the assigner's file beside the module");
+        Path buildDir = Files.createDirectories(dir.resolve("input/b1"));
+        assertEquals(2, Main.run(new String[] {"--root", root, "--work", dir.resolve("work").toString(), "--build-dir", buildDir.toString(), "all"}));
+        assertTrue(Files.notExists(dir.resolve("work/staging")), "all stops before it prepares a work build");
+    }
+
+    @Test
     void stageWithoutAWorkBuildExitsWithTwo() throws Exception {
         Files.createDirectories(dir.resolve("KB_Config"));
         assertEquals(2, Main.run(new String[] {"--root", dir.toString(), "import"}));

@@ -20,17 +20,17 @@ public final class PackageProcessor {
 
     private PackageProcessor() {}
 
-    public static Result process(Layout layout, Layout.PackageRef pkg, boolean force, boolean verbose) {
+    public static Result process(Layout layout, Layout.PackageRef pkg, Path ruleCatalog, boolean force, boolean verbose) {
         PrintStream console = System.out;
         if (!verbose) System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try {
-            return processQuietly(layout, pkg, force);
+            return processQuietly(layout, pkg, ruleCatalog, force);
         } finally {
             System.setOut(console);
         }
     }
 
-    private static Result processQuietly(Layout layout, Layout.PackageRef pkg, boolean force) {
+    private static Result processQuietly(Layout layout, Layout.PackageRef pkg, Path ruleCatalog, boolean force) {
         try {
             Path output = pkg.outputDir();
             if (Files.exists(output)) {
@@ -54,7 +54,7 @@ public final class PackageProcessor {
                         source.blockingIssues.size() + " blocking inventory issue(s); see " + sourceManifest);
             }
 
-            HybridEnricher.EnrichmentManifest enrichment = HybridEnricher.enrich(source, sourceManifest);
+            HybridEnricher.EnrichmentManifest enrichment = HybridEnricher.enrich(source, sourceManifest, ruleCatalog);
             if (!HybridEnricher.STATUS_COMPLETE.equals(enrichment.status)) {
                 return new Result(pkg.name(), Status.FAILED, enrichment.failedDocuments
                         + " failed document(s); see " + output.resolve(HybridEnricher.MANIFEST_FILE));

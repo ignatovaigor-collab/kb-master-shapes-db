@@ -35,13 +35,14 @@ class PipelineSmokeTest {
         writeHtml(pkg, "AUD-100 Demo", "a0a0a0a0-0000-0000-0000-000000000001", "b0b0b0b0-0000-0000-0000-000000000001");
         Layout layout = new Layout(root);
         Layout.PackageRef ref = layout.discover(Set.of()).get(0);
+        Path catalog = writeCatalog(root);
 
-        PackageProcessor.Result result = PackageProcessor.process(layout, ref, false, false);
+        PackageProcessor.Result result = PackageProcessor.process(layout, ref, catalog, false, false);
         assertEquals(PackageProcessor.Status.DONE, result.status(), result.message());
         assertTrue(Files.isRegularFile(ref.outputDir().resolve("Enriched/Demo/AUD/AUD-100_enriched.json")));
         assertTrue(PackageProcessor.isComplete(ref.outputDir()));
 
-        PackageProcessor.Result again = PackageProcessor.process(layout, ref, false, false);
+        PackageProcessor.Result again = PackageProcessor.process(layout, ref, catalog, false, false);
         assertEquals(PackageProcessor.Status.SKIPPED, again.status());
 
         CompletenessAuditor.AuditManifest audit = BuildAssembler.assemble(layout, List.of(ref), "test-build");
@@ -94,10 +95,21 @@ class PipelineSmokeTest {
         Path written = SourceInventory.write(manifest);
 
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
-                () -> HybridEnricher.enrich(manifest, written));
+                () -> HybridEnricher.enrich(manifest, written, writeCatalog(root)));
     }
 
-    private static void writeHtml(Path pkg, String name, String landlord, String form) throws Exception {
+    /** A two-rule catalog in the shape of the shared Rule_Catalog.json. */
+    static Path writeCatalog(Path dir) throws Exception {
+        Path file = dir.resolve("Rule_Catalog.json");
+        Files.writeString(file, """
+                {"ruleCategories":[{"categoryId":"C1","humanReadableName":"Other Rules"}],
+                 "rules":[{"ruleId":"R1","categoryId":"C1","humanReadableName":"Hide Content","descriptionText":"Hides content"},
+                          {"ruleId":"R2","categoryId":"C1","humanReadableName":"Show Content","descriptionText":"Shows content"}]}
+                """);
+        return file;
+    }
+
+    static void writeHtml(Path pkg, String name, String landlord, String form) throws Exception {
         Files.createDirectories(pkg.resolve("Html"));
         Files.createDirectories(pkg.resolve("Metadata"));
         Files.writeString(pkg.resolve("Html/" + name + ".html"), HTML);
