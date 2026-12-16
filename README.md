@@ -559,7 +559,6 @@ Code, unit tests, the routing configuration, the optional lineage manifest, comp
 Not included, because it is proprietary or too large:
 - `KB_InputPackageProcessor/KB_InputPackages/`: the source documents.
 - `KB_InputPackageProcessor/KB_OutputResults/`: processor outputs and builds.
-- `KB_Master_Shapes_Creator/KB_Config/catalogs/`: the dependency inventory the shapes creator requires.
 - `KB_Master_Shapes_Creator/KB_Work/`: the generated database (about 3 GB) and work builds.
 - `KB_Master_Shapes_Creator/baseline/`: counts from the old database, used for comparisons.
 - `KB_Rules_Assigner/KB_Rules_Work/`: run databases and run output.
@@ -578,7 +577,6 @@ Checked on a fresh clone: all four modules build and pass their tests (no test i
 | Needed for | What | Where it goes |
 |---|---|---|
 | Assigning rules | A knowledge base: the backup of `kc_reference.db` (about 3 GB), which is the quick way, or the input packages to build it | `KB_Master_Shapes_Creator\KB_Work\kc_reference.db`, or the packages in `KB_InputPackageProcessor\KB_InputPackages\` (any folder works in the Studio's Knowledge Base workspace) |
-| Building a KB (always, even from the input packages) | `rule-metadata-dependency-inventory-3.json`; the `scope` stage stops without it | `KB_Master_Shapes_Creator\KB_Config\catalogs\` |
 | The four model passes | Azure OpenAI endpoint and key, either `AzureOpenAI.config` (`endpoint=` and `apiKey=` lines) or the variables `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` | `KB_Rules_Assigner\KB_Config\` |
 | A title to assign | A folder with an `Html` subfolder; any place on the machine | Chosen in Target Title Setup |
 | Comparing with the old database | `kc_inheritance.db` and `baseline\` | Only for the comparison tools |

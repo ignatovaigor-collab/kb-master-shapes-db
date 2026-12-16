@@ -119,9 +119,7 @@ public final class Main {
                 ReferenceEligibilityScopeRefiner.main(new String[] {
                         "--db", db, "--build", build,
                         "--main-catalog", catalog.toString(),
-                        "--expanded-catalog", catalog.toString(),
-                        "--dependency-inventory",
-                        workspace.configFile("catalogs/rule-metadata-dependency-inventory-3.json").toString()});
+                        "--expanded-catalog", catalog.toString()});
             }
             case "recipes" -> ReferenceRecipeEligibilityAnalyzer.main(new String[] {"--db", db, "--build", build});
             case "bundles" -> ReferenceTransferBundleAnalyzer.main(new String[] {"--db", db, "--build", build});

@@ -36,7 +36,7 @@ Stage | Reads | Writes | Time on the real corpus
 `routing` | documents, `routing.json` | prefix routes, form routes, shared and AID memberships, `MASTER_SHAPES` routing export | 5 s
 `templates` | routes, documents | shapes, shape sources, anchors, shape and anchor rules, `MASTER_SHAPES` export | about 2 min
 `invariance` | shapes, rules | rule invariance and transfer eligibility | 8 s
-`scope` | the shared rule catalog and the dependency inventory | scope eligibility, catalog reconciliation | 5 s
+`scope` | the shared rule catalog | scope eligibility, catalog reconciliation | 5 s
 `recipes` | invariance, scope | rule recipes and their scope eligibility | 52 s
 `bundles` | recipes | transfer bundles, components, scope | 29 s
 `verify` | two databases with the same build ID | `deterministic_rebuild_manifest.json` | not timed
@@ -70,7 +70,7 @@ Path | Content
 --- | ---
 `JavaCode/` | Maven project, Java 25. Jar: `JavaCode\target\kb-master-shapes-creator.jar`.
 `KB_Config/routing.json` | Titles and form-code prefixes (see "Adding a title").
-`KB_Config/catalogs/` | `rule-metadata-dependency-inventory-3.json`, read by `scope`. The rule catalog is not kept here: `import` and `scope` read the shared `../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json` (or `--catalog <file>`), the same file the processor and the assigner read. `Rule_Catalog.json` and `Expanded_Rule_Catalog.json` used to sit in this folder as old copies; they have been removed and nothing reads them, and `python ..\tools\check_rule_catalog.py` reports any copy that comes back.
+`KB_Config/catalogs/` | Nothing in the chain reads this folder. The rule catalog is not kept here: `import` and `scope` read the shared `../KB_Rules_Assigner/KB_Config/catalogs/Rule_Catalog.json` (or `--catalog <file>`), the same file the processor and the assigner read. `Rule_Catalog.json` and `Expanded_Rule_Catalog.json` used to sit in this folder as old copies; they have been removed and nothing reads them, and `python ..\tools\check_rule_catalog.py` reports any copy that comes back. `rule-metadata-dependency-inventory-3.json` (an analysis of the CMS source code of the 52-rule catalog) was read by `scope` until it was dropped; a copy left here is ignored.
 `KB_Config/lineage/` | Reviewed lineage decisions of the 2025 source, kept only for parity with the old DB (see "Lineage").
 `KB_Work/` | Default work folder: `kc_reference.db` and `staging/<buildId>/` with the work copy, reports and exports. The database and `Enriched/` are not tracked; the rest is (see "Git").
 `tools/` | `snapshot_old_db.py` (counts from the old DB), `compare_dbs.py`, `compare_exports.py`, `test_compare_tools.py`.
@@ -122,7 +122,7 @@ Add an entry to `KB_Config/routing.json` and, if the title shares KBCR forms, li
 
 Then add the package to `KB_InputPackages`, rerun KB_InputPackageProcessor `all` for a new build, and rerun this module. No code change is needed for routing. Routing expectations (route counts, memberships, KBCR groups) are derived from the config. `test_fixtures/fifth_title` is a worked example: with it the four existing titles keep all 752 shapes, 53,417 anchors and recipes, and three new shapes and 24 new anchors appear.
 
-Limit: `scope` checks the catalog reconciliation against the build's own tables: its total must equal the historical rules missing from the catalog plus the catalog rules without history, and each part must match its own count (`ReferenceEligibilityScopeRefiner`). With the 49-rule catalog of the old corpus that was 8 rows (4 + 4); the number follows the catalog and the corpus, so a different catalog changes it without a code change. A rule that occurs in documents but is missing from the catalog can never be `TRANSFER_ELIGIBLE`. `scope` gives the same file as both main and expanded catalog, so `presentInExpandedCatalog` in the reconciliation evidence always equals `presentInMainCatalog`.
+Limit: `scope` checks the catalog reconciliation against the build's own tables: its total must equal the historical rules missing from the catalog plus the catalog rules without history, and each part must match its own count (`ReferenceEligibilityScopeRefiner`). With the 49-rule catalog of the old corpus that was 8 rows (4 + 4); the number follows the catalog and the corpus, so a different catalog changes it without a code change. A rule that occurs in documents but is missing from the catalog can never be `TRANSFER_ELIGIBLE`, and its reconciliation row has confidence 0.85. `scope` gives the same file as both main and expanded catalog, so `presentInExpandedCatalog` in the reconciliation evidence always equals `presentInMainCatalog`.
 
 ## Lineage
 No stage here decides lineage. Preparation has no analyst, and the only automatic cross-title decision is the `KBCR` check in `routing`: the same code, description and rule profile with at least 0.80 table coverage gives `VERIFIED_SHARED`. AID forms always stay per title.
@@ -218,16 +218,14 @@ Some repositories (for example a personal test copy) leave out the proprietary d
 
 ```
 KB_InputPackageProcessor\KB_InputPackages\CommercialTitle_<Title>_input\   (Html\, Metadata\, Word\ in each)
-KB_Master_Shapes_Creator\KB_Config\catalogs\rule-metadata-dependency-inventory-3.json
 ```
 
 The shared rule catalog, `KB_Rules_Assigner\KB_Config\catalogs\Rule_Catalog.json`, is tracked in this repository, so it comes with the clone.
 
-- Without the shared catalog, `import` and `scope` stop with "Rule catalog not found", and `StageChainSmokeTest` is skipped. Without the dependency inventory, `scope` stops with "Missing config file".
+- Without the shared catalog, `import` and `scope` stop with "Rule catalog not found", and `StageChainSmokeTest` is skipped.
 - `KB_OutputResults` and `KB_Work` are created by the runs. `baseline\` is only a record for comparisons and is not needed to run.
 - Then follow "Getting started from a clone" without `--force`, because there are no tracked outputs to replace.
 - The root `.gitignore` of the repository lists these data folders (the input packages, `KB_OutputResults`, this module's `KB_Config/catalogs`, `KB_Work` and `baseline`), so once the data is copied in, `git status` does not show it. Still add files by name rather than with `.`.
-- `rule-metadata-dependency-inventory-3.json` is not tracked, so every KB rebuild needs it from the maintainer.
 
 ## Git
 Tracked, about 13 MB in 297 files:

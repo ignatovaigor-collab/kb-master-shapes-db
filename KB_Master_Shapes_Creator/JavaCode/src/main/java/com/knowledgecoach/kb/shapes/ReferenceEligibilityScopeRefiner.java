@@ -47,7 +47,7 @@ public final class ReferenceEligibilityScopeRefiner {
         Config config = Config.parse(args);
         if (config.help) {
             System.out.println("Usage: ReferenceEligibilityScopeRefiner [--db <path>] [--build <id>] "
-                    + "[--main-catalog <path>] [--expanded-catalog <path>] [--dependency-inventory <path>]");
+                    + "[--main-catalog <path>] [--expanded-catalog <path>]");
             return;
         }
         Path databasePath = config.database.toAbsolutePath().normalize();
@@ -103,8 +103,7 @@ public final class ReferenceEligibilityScopeRefiner {
         Map<String, HistoricalRule> historical = loadHistoricalRules(connection, buildId);
         String mainCatalog = read(config.mainCatalog);
         String expandedCatalog = read(config.expandedCatalog);
-        String dependencyInventory = read(config.dependencyInventory);
-        reconcile(catalog, historical, mainCatalog, expandedCatalog, dependencyInventory, result);
+        reconcile(catalog, historical, mainCatalog, expandedCatalog, result);
 
         Map<String, LineageSupport> lineageSupport = loadLineageSupportByRule(connection, buildId);
         try (PreparedStatement statement = connection.prepareStatement("""
@@ -167,7 +166,7 @@ public final class ReferenceEligibilityScopeRefiner {
 
     private static void reconcile(
             Map<String, CatalogRule> catalog, Map<String, HistoricalRule> historical,
-            String mainCatalog, String expandedCatalog, String dependencyInventory,
+            String mainCatalog, String expandedCatalog,
             ScopeResult result) throws Exception {
         for (HistoricalRule rule : historical.values()) {
             if (catalog.containsKey(rule.ruleId)) continue;
@@ -176,7 +175,7 @@ public final class ReferenceEligibilityScopeRefiner {
             row.ruleName = rule.ruleName;
             row.issueType = "HISTORICAL_NOT_IN_CATALOG";
             row.decision = "CATALOG_ADDITION_CANDIDATE";
-            row.confidence = dependencyInventory.contains(rule.ruleId) ? 0.99 : 0.85;
+            row.confidence = 0.85;
             row.recommendedAction = "Add the rule to the authoritative and expanded catalogs, "
                     + "regenerate the catalog snapshot, and retain its existing ID; do not alias it.";
             Map<String, Object> evidence = new LinkedHashMap<>();
@@ -187,7 +186,6 @@ public final class ReferenceEligibilityScopeRefiner {
             evidence.put("historicalDocuments", rule.documents);
             evidence.put("presentInMainCatalog", mainCatalog.contains(rule.ruleId));
             evidence.put("presentInExpandedCatalog", expandedCatalog.contains(rule.ruleId));
-            evidence.put("presentInDependencyInventory", dependencyInventory.contains(rule.ruleId));
             AliasCandidate candidate = closest(rule.ruleName, catalog.values());
             evidence.put("closestCatalogName", candidate.name);
             evidence.put("closestCatalogRuleId", candidate.ruleId);
@@ -214,7 +212,6 @@ public final class ReferenceEligibilityScopeRefiner {
             evidence.put("historicalInstances", 0);
             evidence.put("presentInMainCatalog", mainCatalog.contains(rule.ruleId));
             evidence.put("presentInExpandedCatalog", expandedCatalog.contains(rule.ruleId));
-            evidence.put("presentInDependencyInventory", dependencyInventory.contains(rule.ruleId));
             row.evidenceJson = MAPPER.writeValueAsString(evidence);
             result.reconciliations.add(row);
         }
@@ -784,7 +781,6 @@ public final class ReferenceEligibilityScopeRefiner {
         String buildId;
         Path mainCatalog;
         Path expandedCatalog;
-        Path dependencyInventory;
         boolean help;
 
         static Config parse(String[] args) {
@@ -795,13 +791,12 @@ public final class ReferenceEligibilityScopeRefiner {
                     case "--build" -> result.buildId = required(args, ++i, "--build");
                     case "--main-catalog" -> result.mainCatalog = Path.of(required(args, ++i, "--main-catalog"));
                     case "--expanded-catalog" -> result.expandedCatalog = Path.of(required(args, ++i, "--expanded-catalog"));
-                    case "--dependency-inventory" -> result.dependencyInventory = Path.of(required(args, ++i, "--dependency-inventory"));
                     case "--help", "-h" -> result.help = true;
                     default -> throw new IllegalArgumentException("Unknown argument " + args[i]);
                 }
             }
                         if (!result.help && result.database == null) throw new IllegalArgumentException("--db is required");
-            if (!result.help && (result.mainCatalog == null || result.expandedCatalog == null || result.dependencyInventory == null)) throw new IllegalArgumentException("--main-catalog, --expanded-catalog and --dependency-inventory are required");
+            if (!result.help && (result.mainCatalog == null || result.expandedCatalog == null)) throw new IllegalArgumentException("--main-catalog and --expanded-catalog are required");
             return result;
         }
 
