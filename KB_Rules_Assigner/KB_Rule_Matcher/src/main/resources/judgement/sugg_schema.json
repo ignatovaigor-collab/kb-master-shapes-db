@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["documentCode", "decisions"],
+  "properties": {
+    "documentCode": {"type": "string"},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candId", "suggestions"],
+        "properties": {
+          "candId": {"type": "string"},
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ruleId", "confidence", "evidence", "rationale"],
+              "properties": {
+                "ruleId": {"type": "string"},
+                "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+                "evidence": {"type": "array", "items": {"type": "string"}},
+                "rationale": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tables"],
+  "properties": {
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["T", "controls", "hierarchy"],
+        "properties": {
+          "T": {"type": "integer"},
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["R", "C", "kind", "cloneFrom", "confidence", "evidence"],
+              "properties": {
+                "R": {"type": "integer"},
+                "C": {"type": "integer"},
+                "kind": {"type": "string", "enum": ["TEXT", "NUMBER", "NUMBER_CURRENCY", "NUMBER_PERCENTAGE", "DATE", "SIGNOFF", "TARGET", "TARGET_DRILL", "SELECT"]},
+                "cloneFrom": {
+                  "type": ["object", "null"],
+                  "additionalProperties": false,
+                  "required": ["kbT", "kbR", "kbC"],
+                  "properties": {
+                    "kbT": {"type": "integer"},
+                    "kbR": {"type": "integer"},
+                    "kbC": {"type": "integer"}
+                  }
+                },
+                "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+                "evidence": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "hierarchy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["R", "parentR", "level", "confidence", "evidence"],
+              "properties": {
+                "R": {"type": "integer"},
+                "parentR": {"type": "integer"},
+                "level": {"type": "integer"},
+                "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+                "evidence": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["documentCode", "decisions"],
+  "properties": {
+    "documentCode": {"type": "string"},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candId", "verdict", "confidence", "evidence", "rationale"],
+        "properties": {
+          "candId": {"type": "string"},
+          "verdict": {"type": "string", "enum": ["ASSIGN", "REJECT", "UNCERTAIN"]},
+          "confidence": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "rationale": {"type": "string"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "documentCode",
+  "decisions",
+  "additionalPlacements"
+ ],
+ "properties": {
+  "documentCode": {
+   "type": "string"
+  },
+  "decisions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "itemId",
+     "verdict",
+     "strength",
+     "confidence",
+     "placements",
+     "evidence",
+     "rationale",
+     "concerns"
+    ],
+    "properties": {
+     "itemId": {
+      "type": "string"
+     },
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "ASSIGN",
+       "REJECT",
+       "UNCERTAIN"
+      ]
+     },
+     "strength": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "STRONG",
+       "WEAK",
+       null
+      ]
+     },
+     "confidence": {
+      "type": "string",
+      "enum": [
+       "HIGH",
+       "MEDIUM",
+       "LOW"
+      ]
+     },
+     "placements": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "key",
+        "T",
+        "R",
+        "C"
+       ],
+       "properties": {
+        "key": {
+         "type": "string"
+        },
+        "T": {
+         "type": "integer"
+        },
+        "R": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "C": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rationale": {
+      "type": "string"
+     },
+     "concerns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "additionalPlacements": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "basedOnItemId",
+     "ruleId",
+     "verdict",
+     "strength",
+     "confidence",
+     "placements",
+     "evidence",
+     "rationale",
+     "concerns"
+    ],
+    "properties": {
+     "basedOnItemId": {
+      "type": "string"
+     },
+     "ruleId": {
+      "type": "string"
+     },
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "ASSIGN"
+      ]
+     },
+     "strength": {
+      "type": "string",
+      "enum": [
+       "STRONG",
+       "WEAK"
+      ]
+     },
+     "confidence": {
+      "type": "string",
+      "enum": [
+       "MEDIUM",
+       "LOW"
+      ]
+     },
+     "placements": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "key",
+        "T",
+        "R",
+        "C"
+       ],
+       "properties": {
+        "key": {
+         "type": "string"
+        },
+        "T": {
+         "type": "integer"
+        },
+        "R": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "C": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "evidence": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rationale": {
+      "type": "string"
+     },
+     "concerns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ }
+}
