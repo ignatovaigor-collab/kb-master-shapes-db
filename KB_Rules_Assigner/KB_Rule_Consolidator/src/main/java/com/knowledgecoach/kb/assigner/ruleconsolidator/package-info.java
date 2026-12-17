@@ -4,7 +4,9 @@
  *
  * <p>{@link com.knowledgecoach.kb.assigner.ruleconsolidator.Consolidator} reads the judgement tables through
  * {@link com.knowledgecoach.kb.assigner.ruleconsolidator.DecisionReader}: pass 1 is applied when usable (as the Studio
- * exported it), pass 2 only at HIGH confidence, and a placement that repeats another applied one is not applied twice.
+ * exported it), pass 2 only at HIGH confidence, and a placement that repeats another applied one (same rule, cells and input
+ * values; the higher confidence stays) is not applied twice. An applied LOW item gets the flag LOW_CONFIDENCE, and
+ * {@code Coverage} lists the markup input cells that no applied placement touches.
  * {@link com.knowledgecoach.kb.assigner.ruleconsolidator.RuleNameMapping} holds, by rule id, the rules to flag or skip
  * where the rule catalog and the KB name rules differently. {@link com.knowledgecoach.kb.assigner.ruleconsolidator.CmsExporter}
  * is the Studio's KcCmsExportService and KcCmsRuleBuilder on a consolidated result.
@@ -17,7 +19,8 @@
  * result: an entry is applied when it is usable and at the policy confidence (controls HIGH, or MEDIUM too on request; child
  * rows HIGH, with an applied or top-level parent and level + 1 over the whole table); the rest is listed with a reason.
  * {@code SourceControls} keeps the KB drop-downs that entries copy in the run database (V7). {@code MarkupHtml} writes the
- * applied entries into the HTML text for {@code CmsExporter}: a control only in an empty cell, a child row's parent and
+ * applied entries into the HTML text for {@code CmsExporter}: a control only in an empty cell (a content-control
+ * placeholder counts as empty and is replaced), a child row's parent and
  * level on its start tag; whatever cannot be written is skipped and counted.
  *
  * <p>References into another form: a rule parameter whose landlord is not the KB source document's keeps the KB's

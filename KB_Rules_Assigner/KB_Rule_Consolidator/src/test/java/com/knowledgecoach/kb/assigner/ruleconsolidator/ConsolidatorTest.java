@@ -502,6 +502,86 @@ class ConsolidatorTest {
 
     // ---- fixture helpers (the matcher's tables, written directly so this module needs no matcher classes)
 
+    @Test
+    void ofTwoItemsOnTheSameCellsTheHigherConfidenceStaysAppliedEvenWhenItComesLater() throws Exception {
+        decision("fj-base", "X-1-007", "R1", "ASSIGN", "HIGH", true, "[]", place(3));
+        source("fj-base", "X-1-007", "S7");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertEquals("DUPLICATE_PLACEMENT", item(result, "X-1-002").path("reason").asText());
+        assertEquals("X-1-007", item(result, "X-1-002").path("duplicateOf").asText());
+        assertFalse(item(result, "X-1-002").path("applied").asBoolean());
+        assertTrue(item(result, "X-1-007").path("applied").asBoolean());
+    }
+
+    @Test
+    void ofThreeRepeatsTheBestStaysAndALowOneThatLosesIsNotFlaggedAsApplied() throws Exception {
+        decision("fj-base", "X-1-007", "R1", "ASSIGN", "LOW", true, "[]", place(9));
+        decision("fj-base", "X-1-008", "R1", "ASSIGN", "MEDIUM", true, "[]", place(9));
+        decision("fj-base", "X-1-009", "R1", "ASSIGN", "HIGH", true, "[]", place(9));
+        source("fj-base", "X-1-007", "S7");
+        source("fj-base", "X-1-008", "S8");
+        source("fj-base", "X-1-009", "S9");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertTrue(item(result, "X-1-009").path("applied").asBoolean());
+        for (String loser : new String[] {"X-1-007", "X-1-008"}) {
+            assertFalse(item(result, loser).path("applied").asBoolean());
+            assertEquals("X-1-009", item(result, loser).path("duplicateOf").asText());
+        }
+        assertEquals(0, item(result, "X-1-007").path("flags").size());
+        assertEquals(0, result.path("summary").path("lowConfidenceApplied").asInt());
+    }
+
+    @Test
+    void anAppliedLowConfidencePlacementIsFlaggedAndCounted() throws Exception {
+        decision("fj-base", "X-1-007", "R1", "ASSIGN", "LOW", true, "[]", place(8));
+        source("fj-base", "X-1-007", "S7");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertTrue(item(result, "X-1-007").path("applied").asBoolean());
+        assertEquals("LOW_CONFIDENCE", item(result, "X-1-007").path("flags").get(0).asText());
+        assertEquals(0, item(result, "X-1-001").path("flags").size());
+        assertEquals(1, result.path("summary").path("lowConfidenceApplied").asInt());
+    }
+
+    @Test
+    void instancesThatDifferInTheirInputValuesAreNotDuplicates() throws Exception {
+        proposal("S1", "adverse");
+        proposal("S6", "disclaimer");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertTrue(item(result, "X-1-001").path("applied").asBoolean());
+        assertTrue(item(result, "X-1-006").path("applied").asBoolean());
+        assertTrue(item(result, "X-1-006").path("reason").isNull());
+    }
+
+    @Test
+    void instancesWithTheSameInputValuesAreStillDuplicates() throws Exception {
+        proposal("S1", "adverse");
+        proposal("S6", "adverse");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertEquals("DUPLICATE_PLACEMENT", item(result, "X-1-006").path("reason").asText());
+    }
+
+    private void proposal(String source, String answer) throws Exception {
+        String raw = "{\"parameterMappings\":[{\"groupPosition\":0,\"parameterPosition\":1,\"repetitionIndex\":0,"
+                + "\"targetValueJson\":\"{\\\"objectId\\\":\\\"c\\\",\\\"inputValue\\\":\\\"" + answer + "\\\"}\"}]}";
+        try (Connection c = database.connect(); PreparedStatement p = c.prepareStatement(
+                "INSERT INTO run_rule_proposal(inheritance_run_id,reference_build_id,run_document_id,rule_id,placement_method,decision,"
+                        + "source_rule_instance_id,provenance_json,raw_proposal_json) VALUES('r1','b1',1,'R1','DIRECT_LINEAGE','AUTO',?,'{}',?)")) {
+            p.setString(1, source);
+            p.setString(2, raw);
+            p.executeUpdate();
+        }
+    }
+
     private static String place(int row) {
         return "[{\"key\":\"g1.p0.r0\",\"T\":1,\"R\":" + row + ",\"C\":2}]";
     }

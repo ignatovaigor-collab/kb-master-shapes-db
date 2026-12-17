@@ -34,6 +34,15 @@ class AgreementTest {
     }
 
     @Test
+    void aKeyOnlyTheModelPlacedIsNotADisagreement() throws Exception {
+        JsonNode model = json("[{\"key\":\"g0.p0.r0\",\"T\":2,\"R\":6,\"C\":2},{\"key\":\"g1.p0.r0\",\"T\":3,\"R\":13,\"C\":null}]");
+        JsonNode engine = json("[{\"key\":\"g0.p0.r0\",\"T\":2,\"R\":6,\"C\":2}]");
+
+        assertEquals(Agreement.AGREE, Agreement.of("ASSIGN", model, engine), "the engine does not place a target row");
+        assertEquals(Agreement.DISAGREE, Agreement.of("ASSIGN", model, json("[{\"key\":\"g0.p0.r0\",\"T\":2,\"R\":7,\"C\":2}]")));
+    }
+
+    @Test
     void withoutAnEngineAnswerTheModelIsAlone() throws Exception {
         assertEquals(Agreement.LLM_ONLY, Agreement.of("ASSIGN", json("[{\"key\":\"k\",\"T\":1,\"R\":1,\"C\":1}]"), json("[]")));
     }

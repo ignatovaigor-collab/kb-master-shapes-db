@@ -3,6 +3,7 @@ package com.knowledgecoach.kb.assigner.rulematcher.markup;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.knowledgecoach.kb.assigner.common.Placeholders;
 import com.knowledgecoach.kb.assigner.rulematcher.judgement.JudgementValidator;
 import com.knowledgecoach.kb.assigner.rulematcher.judgement.ResponseValidator;
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ import java.util.Set;
 /**
  * Purpose: checks a markup response against its packet: one entry for the table, entries only inside the judged rows.
  * Place: pass 4; a response unusable as a whole fails the chunk, a wrong single entry is kept with a flag.
- * Contract: usable only without flags: no header or text cell, a real KB drop-down to clone, the KB kind, level + 1.
+ * Contract: usable only without flags: no header/text cell (placeholders are empty), KB drop-down and kind, level+1.
  * Verification: MarkupValidatorTest.
  */
 public final class MarkupValidator implements ResponseValidator {
@@ -86,7 +87,7 @@ public final class MarkupValidator implements ResponseValidator {
             else if (headers.contains(r)) flags.add("HEADER_ROW");
             JsonNode cells = rows.get(r);
             if (cells == null || c < 1 || c > cells.size()) flags.add("INVALID_CELL");
-            else if (!cells.get(c - 1).asText("").isBlank()) flags.add("CELL_HAS_TEXT");
+            else if (!cells.get(c - 1).asText("").isBlank() && !Placeholders.isPlaceholder(cells.get(c - 1).asText(""))) flags.add("CELL_HAS_TEXT");
             if (!KINDS.contains(kind)) flags.add("UNKNOWN_KIND");
             JsonNode clone = control.path("cloneFrom");
             if ("SELECT".equals(kind)) {

@@ -46,6 +46,7 @@ function describeFlag(item, flag) {
     case "ASSIGN_WITHOUT_PLACEMENT": return { warning: true, short: "assigned without locations", full: "The model said assign but gave no location, so the answer cannot be used." };
     case "ASSIGN_WITHOUT_EVIDENCE": return { warning: true, short: "assigned without evidence", full: "The model assigned the rule to this row but cited no evidence." };
     case "SOURCE_OUTSIDE_DOCUMENT": return { warning: false, short: `source outside the document${named}`, full: `${names || "A parameter"} points at an object of another form, so the model gave no location for it. See "References into other forms" below for what the download does with it.` };
+    case "LOW_CONFIDENCE": return { warning: false, short: "applied at LOW confidence", full: "The model assigned it with LOW confidence. It is applied, so check it before relying on it." };
     case "RULE_MAPPING_FLAG": return { warning: true, short: "rule type flagged in rule_mapping.json", full: "The rule type is marked FLAG in rule_mapping.json, so all its items are flagged." };
     case "RULE_MAPPING_SKIP": return { warning: true, short: "rule type skipped in rule_mapping.json", full: "The rule type is marked SKIP in rule_mapping.json, so it is left out of the .html file." };
     default: return { warning: true, short: text, full: text };
@@ -145,6 +146,7 @@ export function renderReview(app, el) {
     h("div", { class: "kpis" },
       kpi(number(summary.items), "items judged (pass 1 + pass 2)"), kpi(number(summary.applied), "applied (go into the .html file for later CMS import)"),
       kpi(`${number(by.PLACEMENT ?? 0)} + ${number(by.EXTENSION ?? 0)}`, "applied from pass 1 + pass 2"), kpi(number(notApplied), "not applied"),
+      summary.lowConfidenceApplied ? kpi(number(summary.lowConfidenceApplied), "applied at LOW confidence (check these)") : null,
       hasComparedItems ? kpi(number(agreements.DISAGREE ?? 0), "differ from the engine") : null),
     hasComparedItems ? engineLine : null,
     h("p", { class: "subtle", text: "Pass 1 placements are applied when the model judged them usable. Pass 2 extensions are applied only at high confidence; the rest wait for a decision. This page is read only; nothing is changed here." }),
@@ -162,8 +164,24 @@ export function renderReview(app, el) {
       h("thead", {}, h("tr", {}, ["Item", "Rule", "Pass", "Model", "Lane", "Model vs. Engine", "Applied", "Where"].map(t => h("th", { text: t, title: t === "Model vs. Engine" ? "Whether the deterministic engine put the rule in the same table, row or cell locations as the model" : null })))), body)),
     suggestionsPanel(result, app.state.progress?.passes?.SUGGESTION),
     markupPanel(result),
+    coveragePanel(result),
     foreignPanel(result));
   fill();
+}
+
+/** Input cells the markup pass found that no applied rule touches: a gap to look at, for example a missing unanswered-question rule. */
+function coveragePanel(result) {
+  const list = result.inputCellsWithoutRule ?? [];
+  if (!result.markup || !list.length) return null;
+  const rows = list.map(c => h("tr", {}, h("td", { text: `T${c.T} R${c.R} C${c.C}` }), h("td", { text: KIND_WORD[c.kind] ?? c.kind }),
+    h("td", {}, badge(String(c.confidence ?? "").toLowerCase(), CONFIDENCE_TONE[c.confidence] ?? "neutral")),
+    h("td", { text: c.controlApplied ? "control applied" : "control for review" })));
+  return h("details", { class: "suggestions", open: false },
+    h("summary", { text: `Input cells with no rule (${number(list.length)})`,
+      title: "Cells where the markup pass found an input control and no applied rule touches the cell, its row, its column or its table" }),
+    h("p", { class: "subtle", text: "Advisory only. A cell may need no rule; look at the ones that are questions to answer, for example where the document asks for an unanswered-question diagnostic." }),
+    h("div", { class: "table-wrap" }, h("table", { class: "review-table" },
+      h("thead", {}, h("tr", {}, ["Cell", "Kind", "Confidence", "Control"].map(t => h("th", { text: t })))), h("tbody", {}, rows))));
 }
 
 const KIND_WORD = { TEXT: "Text", NUMBER: "Number", NUMBER_CURRENCY: "Amount", NUMBER_PERCENTAGE: "Percentage", DATE: "Date", SIGNOFF: "Sign-off",

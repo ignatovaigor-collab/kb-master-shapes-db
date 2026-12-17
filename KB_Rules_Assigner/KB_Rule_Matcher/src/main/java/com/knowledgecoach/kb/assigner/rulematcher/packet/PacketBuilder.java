@@ -225,8 +225,20 @@ public final class PacketBuilder implements PacketSource {
         for (ObjectNode it : part) ids.add(it.path("ruleId").asText());
         for (String id : ids) defs.set(id, ruleDefinitions.get(id));
         ArrayNode packetItems = packet.putArray("items");
-        for (ObjectNode it : part) packetItems.add(it.deepCopy());
+        for (ObjectNode it : part) packetItems.add(shareRepeatedRows(it.deepCopy()));
         return packet;
+    }
+
+    /** A KB row shown for several parameters of one item is written once; the others say which parameter shows the same row. */
+    static ObjectNode shareRepeatedRows(ObjectNode item) {
+        Map<JsonNode, String> shownBy = new java.util.HashMap<>();
+        for (JsonNode l : item.path("locationParameters")) {
+            JsonNode row = l.path("kbHtmlRow");
+            if (!row.isObject() || row.has("sameAs")) continue;
+            String first = shownBy.putIfAbsent(row, l.path("key").asText());
+            if (first != null) ((ObjectNode) l).putObject("kbHtmlRow").put("sameAs", first);
+        }
+        return item;
     }
 
     /** The engine kept this parameter as a reference into another KB document, so the parent has no cell for it. */

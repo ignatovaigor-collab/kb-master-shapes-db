@@ -14,7 +14,7 @@ import java.util.TreeMap;
 /**
  * Purpose: merges pass 1 and 2 into placements; adds the pass 4 markup entries, pass 3 suggestions and needed controls.
  * Place: stage 3; pass 1 is applied when usable (as the Studio exported it), pass 2 only at the policy confidence.
- * Contract: reads the run database only; a suggestion is advisory; a markup entry is applied at its policy.
+ * Contract: run database only; a duplicate needs the same rule, cells and input values (higher confidence stays).
  * Verification: ConsolidatorTest.
  */
 public final class Consolidator {
@@ -41,6 +41,7 @@ public final class Consolidator {
     private final RuleNameMapping mapping;
     private final Policy policy;
     private Map<String, ? extends JsonNode> engine;
+    private Map<String, String> fingerprints = Map.of();
 
     public Consolidator(DecisionReader reader, ObjectMapper mapper, RuleNameMapping mapping, Policy policy) {
         this.reader = reader;
@@ -71,7 +72,8 @@ public final class Consolidator {
 
         List<ObjectNode> placement = reader.decisions(placementJob, code);
         Map<String, String> sources = reader.itemSources(placementJob, code);
-        Map<String, String> applied = new HashMap<>();
+        fingerprints = reader.valueFingerprints(runId);
+        Map<String, List<ObjectNode>> applied = new LinkedHashMap<>();
         ArrayNode items = mapper.createArrayNode();
         for (ObjectNode d : placement) items.add(placementItem(d, sources.get(d.path("itemId").asText()), applied));
         if (extensionJob != null) {
@@ -80,6 +82,7 @@ public final class Consolidator {
                 items.add(extensionItem(d, candidates.get(d.path("itemId").asText()), placement, sources, applied));
             }
         }
+        resolveDuplicates(applied);
 
         ObjectNode out = mapper.createObjectNode();
         out.put("schema", SCHEMA);
@@ -122,6 +125,9 @@ public final class Consolidator {
             ObjectNode markup = merger.merge(markupJob, reader.decisions(markupJob, code), policy.markupControlsConfidence());
             out.set("markup", markup);
             merger.summarize(markup, summary);
+            ArrayNode uncovered = Coverage.inputCellsWithoutRule(mapper, items, markup);
+            out.set("inputCellsWithoutRule", uncovered);
+            summary.put("inputCellsWithoutRule", uncovered.size());
         }
         return out;
     }
@@ -186,7 +192,7 @@ public final class Consolidator {
         return out;
     }
 
-    private ObjectNode placementItem(ObjectNode d, String source, Map<String, String> applied) {
+    private ObjectNode placementItem(ObjectNode d, String source, Map<String, List<ObjectNode>> applied) {
         String verdict = d.path("verdict").asText();
         boolean usable = d.path("usable").asBoolean();
         List<String> flags = flags(d);
@@ -206,7 +212,7 @@ public final class Consolidator {
     }
 
     private ObjectNode extensionItem(ObjectNode d, JsonNode candidate, List<ObjectNode> placement,
-            Map<String, String> sources, Map<String, String> applied) {
+            Map<String, String> sources, Map<String, List<ObjectNode>> applied) {
         String verdict = d.path("verdict").asText();
         List<String> flags = flags(d);
         String exampleId = null;
@@ -287,7 +293,7 @@ public final class Consolidator {
     }
 
     /** Applies the rule mapping and the duplicate check, then writes lane, reason and the applied flag. */
-    private ObjectNode finish(ObjectNode item, String lane, String reason, List<String> flags, Map<String, String> applied) {
+    private ObjectNode finish(ObjectNode item, String lane, String reason, List<String> flags, Map<String, List<ObjectNode>> applied) {
         String ruleId = item.path("ruleId").asText(null);
         RuleNameMapping.Entry entry = mapping.entry(ruleId);
         List<String> allFlags = new ArrayList<>(flags);
@@ -302,15 +308,10 @@ public final class Consolidator {
             }
         }
         if (canApply && reason == null) {
-            String key = duplicateKey(ruleId, item.path("placements"));
-            if (key != null) {
-                String first = applied.putIfAbsent(key, item.path("itemId").asText());
-                if (first != null) {
-                    reason = "DUPLICATE_PLACEMENT";
-                    item.put("duplicateOf", first);
-                    canApply = false;
-                }
-            }
+            if ("LOW".equals(item.path("confidence").asText())) allFlags.add("LOW_CONFIDENCE");
+            String source = item.path("sourceRuleInstanceId").isNull() ? null : item.path("sourceRuleInstanceId").asText(null);
+            String key = duplicateKey(ruleId, item.path("placements"), source == null ? null : fingerprints.get(source));
+            if (key != null) applied.computeIfAbsent(key, k -> new ArrayList<>()).add(item);
         }
         item.put("lane", lane);
         if (reason == null) item.putNull("reason"); else item.put("reason", reason);
@@ -320,15 +321,37 @@ public final class Consolidator {
         return item;
     }
 
-    /** Same rule on the same cells under the same parameter keys; null when there is nothing to compare. */
-    private static String duplicateKey(String ruleId, JsonNode placements) {
+    /** Same rule, same input values, same cells under the same parameter keys; null when there is nothing to compare. */
+    private static String duplicateKey(String ruleId, JsonNode placements, String values) {
         List<String> parts = new ArrayList<>();
         for (JsonNode p : placements) {
             parts.add(p.path("key").asText() + ":" + p.path("T").asText("-") + "." + p.path("R").asText("-") + "." + p.path("C").asText("-"));
         }
         if (parts.isEmpty()) return null;
         parts.sort(null);
-        return ruleId + "|" + String.join(",", parts);
+        return ruleId + "|" + String.join(",", parts) + (values == null ? "" : "|" + values);
+    }
+
+    /** Of items that repeat one another the highest confidence stays applied, the earliest on a tie; the rest point at it. */
+    private static void resolveDuplicates(Map<String, List<ObjectNode>> groups) {
+        for (List<ObjectNode> same : groups.values()) {
+            if (same.size() < 2) continue;
+            ObjectNode winner = same.get(0);
+            for (ObjectNode candidate : same) if (rank(candidate) < rank(winner)) winner = candidate;
+            for (ObjectNode candidate : same) {
+                if (candidate == winner) continue;
+                candidate.put("reason", "DUPLICATE_PLACEMENT");
+                candidate.put("duplicateOf", winner.path("itemId").asText());
+                candidate.put("applied", false);
+                ArrayNode flags = (ArrayNode) candidate.path("flags");
+                for (int i = flags.size() - 1; i >= 0; i--) if ("LOW_CONFIDENCE".equals(flags.get(i).asText())) flags.remove(i);
+            }
+        }
+    }
+
+    private static int rank(JsonNode item) {
+        int index = CONFIDENCE_ORDER.indexOf(item.path("confidence").asText());
+        return index < 0 ? CONFIDENCE_ORDER.size() : index;
     }
 
     private ArrayNode placements(JsonNode source) {
@@ -357,11 +380,13 @@ public final class Consolidator {
         appliedByPass.put("PLACEMENT", 0);
         appliedByPass.put("EXTENSION", 0);
         int applied = 0;
+        int lowApplied = 0;
         for (JsonNode item : items) {
             lanes.merge(item.path("lane").asText(), 1, Integer::sum);
             if (item.has("agreement")) agreements.merge(item.path("agreement").asText(), 1, Integer::sum);
             if (item.path("applied").asBoolean()) {
                 applied++;
+                if ("LOW".equals(item.path("confidence").asText())) lowApplied++;
                 appliedByPass.merge(item.path("pass").asText(), 1, Integer::sum);
             } else {
                 notApplied.merge(item.path("pass").asText() + ":" + item.path("reason").asText("NONE"), 1, Integer::sum);
@@ -370,6 +395,7 @@ public final class Consolidator {
         ObjectNode summary = mapper.createObjectNode();
         summary.put("items", items.size());
         summary.put("applied", applied);
+        summary.put("lowConfidenceApplied", lowApplied);
         ObjectNode byPass = summary.putObject("appliedByPass");
         appliedByPass.forEach(byPass::put);
         ObjectNode byLane = summary.putObject("byLane");

@@ -1,7 +1,8 @@
 /**
  * KB_Rules_Common: what all three stages share. It holds the read-only door to the KB database ({@link
  * com.knowledgecoach.kb.assigner.common.KbDatabase}) and the run database with its own migrations ({@link
- * com.knowledgecoach.kb.assigner.common.RunDatabase}).
+ * com.knowledgecoach.kb.assigner.common.RunDatabase}). {@link com.knowledgecoach.kb.assigner.common.Placeholders} tells a
+ * content-control placeholder ("Choose an item") from real cell text for the markup validator and the HTML writer.
  *
  * <p>Boundaries. The KB database is built by KB_Master_Shapes_Creator and is only read here; its schema is frozen
  * (V1..V11), so the supported range is a constant and an unsupported version stops the run. The run database is a

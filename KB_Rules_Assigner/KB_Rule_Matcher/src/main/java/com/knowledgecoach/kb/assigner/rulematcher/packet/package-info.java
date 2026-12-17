@@ -17,6 +17,8 @@
  * numbers are 1-based in visible HTML order. Item ids are CODE-NNN with NNN the 1-based position of the placement, so
  * the proposal order must be kept. {@link ParameterRoles} classifies roles (TARGET, SOURCE, VALUE, UNKNOWN) by the
  * catalog's exact names; anything unlisted stays UNKNOWN. Card text other than the Tier 3 block fails the run, except an Authoring source link.
+ * A KB row shown for several parameters of one item is written once; the others carry {@code {"sameAs": key}}
+ * ({@code PacketBuilder.shareRepeatedRows}, SharedRowsTest).
  *
  * <p>Relations: used by {@code judgement.JudgementRunner} through {@link PacketSource}; the {@code extension},
  * {@code suggestion} and {@code markup} packages supply their own sources. Tests: PacketBuilderTest, PlacementReaderTest, RuleContextTest,

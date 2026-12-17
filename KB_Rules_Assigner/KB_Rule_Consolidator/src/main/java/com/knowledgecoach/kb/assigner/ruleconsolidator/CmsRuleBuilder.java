@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * Purpose: turns one KB rule instance (its rules-script JSON) into the same rule for a target document.
  * Place: the Studio's KcCmsRuleBuilder; only objectId and landlord references change, so the script schema is kept.
- * Contract: an unresolved reference gets NIL_UUID; one into another form is kept unless resolved.
+ * Contract: unresolved (or a column without a col id) gets NIL_UUID; a reference into another form is kept.
  * Verification: CmsExporterTest.
  */
 public final class CmsRuleBuilder {
@@ -109,6 +109,7 @@ public final class CmsRuleBuilder {
         return switch (type) {
             case "tableCell" -> place.row() == null || place.cell() == null ? null : ids.cell(place.table(), place.row(), place.cell());
             case "tableRow", "entityRow" -> place.row() == null ? null : ids.row(place.table(), place.row());
+            case "tableColumn" -> place.row() != null || place.cell() == null ? null : ids.column(place.table(), place.cell());
             case "table" -> ids.table(place.table());
             case "section" -> place.row() == null ? ids.section(place.table()) : null;
             default -> null;

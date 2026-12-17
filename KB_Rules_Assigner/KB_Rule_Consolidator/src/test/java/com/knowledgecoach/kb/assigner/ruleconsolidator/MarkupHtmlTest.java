@@ -40,6 +40,40 @@ class MarkupHtmlTest {
     }
 
     @Test
+    void aContentControlPlaceholderIsReplacedByTheControlAndItsParagraphStays() throws Exception {
+        String html = "<table id=\"t\"><tr id=\"r1\"><td id=\"a\">Q</td><td id=\"b\"><p id=\"p1\">Choose an item</p></td></tr>"
+                + "<tr id=\"r2\"><td id=\"c\">Q</td><td id=\"d\"><p id=\"p2\">Choose an item or type</p></td></tr></table>";
+        MarkupHtml.Stats stats = new MarkupHtml.Stats();
+        String out = MarkupHtml.apply(html, TargetHtmlIds.from(Jsoup.parse(html)),
+                markup(control(1, 2, "TEXT", "null", true) + "," + control(2, 2, "TEXT", "null", true), ""), "r1", Map.of(), stats);
+
+        Document doc = Jsoup.parse(out);
+        assertEquals("", doc.getElementById("b").text());
+        assertEquals(1, doc.getElementById("b").select("input").size());
+        assertEquals(1, doc.getElementById("b").select("p#p1").size());
+        assertEquals("Choose an item or type", doc.getElementById("d").text());
+        assertEquals(1, stats.controlsWritten);
+        assertEquals(Map.of("CELL_NOT_EMPTY", 1), stats.controlsSkipped);
+    }
+
+    @Test
+    void aPlaceholderWrittenWithEntitiesItalicsOrDirectlyInTheCellIsReplacedToo() throws Exception {
+        String html = "<table id=\"t\"><tr id=\"r1\"><td id=\"a\"><p id=\"p1\">&lt;<i>Type to add new item.</i>&gt;</p></td></tr>"
+                + "<tr id=\"r2\"><td id=\"b\">Choose an item</td></tr><tr id=\"r3\"><td id=\"c\"><p>Choose&nbsp;all that apply</p></td></tr></table>";
+        MarkupHtml.Stats stats = new MarkupHtml.Stats();
+        String out = MarkupHtml.apply(html, TargetHtmlIds.from(Jsoup.parse(html)), markup(String.join(",",
+                control(1, 1, "TEXT", "null", true), control(2, 1, "TEXT", "null", true), control(3, 1, "TEXT", "null", true)), ""),
+                "r1", Map.of(), stats);
+
+        Document doc = Jsoup.parse(out);
+        for (String id : new String[] {"a", "b", "c"}) {
+            assertEquals("", doc.getElementById(id).text(), id);
+            assertEquals(1, doc.getElementById(id).select("input").size(), id);
+        }
+        assertEquals(3, stats.controlsWritten);
+    }
+
+    @Test
     void controlsGoOnlyIntoEmptyCellsAndEveryOtherCaseIsSkippedAndCounted() throws Exception {
         MarkupHtml.Stats stats = new MarkupHtml.Stats();
         String select = "<select class=\"wk-field-select\" id=\"" + SourceControls.ID_PLACEHOLDER + "\"><option value=\"y\">Y</option></select>";

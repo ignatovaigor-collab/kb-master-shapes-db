@@ -43,7 +43,7 @@ public final class InstructionService {
     record PromptInfo(String key, String name, String usedBy, String resource, String builtIn) {}
 
     static final List<PromptInfo> PROMPTS = List.of(
-            new PromptInfo("PLACEMENT", "Judge prompt", "Judge (LLM pass 1)", "judgement/system_prompt_kz.md", "kz-3"),
+            new PromptInfo("PLACEMENT", "Judge prompt", "Judge (LLM pass 1)", "judgement/system_prompt_kz.md", "kz-4"),
             new PromptInfo("EXTENSION", "Extend prompt", "Extend (LLM pass 2)", "judgement/system_prompt_ext.md", "ext-1"),
             new PromptInfo("SUGGESTION", "Suggest prompt", "Suggest (LLM pass 3)", "judgement/system_prompt_sugg.md", "sugg-2"),
             new PromptInfo("MARKUP", "Markup prompt", "Markup (LLM pass 4)", "judgement/system_prompt_mk.md", "mk-2"));

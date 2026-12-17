@@ -84,7 +84,7 @@ export function stageDetails(key, ctx) {
   }
   if (key === "judge") {
     return ["What a packet holds: up to 40 placements that start in the same KB table, and at most about 120,000 characters (a larger group is halved, down to a single placement). For each parameter that points at a location it holds the KB row, the cell text (cut at 400 characters), the input control and up to two comments of the KB source; a fixed or empty value has no location. It also holds all tables of this document, this document's comments and, for each rule type, its definition and guidance card (what it is for, when not to use it).",
-      "What the model answers, for each placement: ASSIGN with a table, row and cell in this document for each parameter that points at a location (a row or a table needs no cell), or REJECT, or UNCERTAIN. It also gives a confidence (HIGH, MEDIUM or LOW) and a reason. The model chooses the cells itself; it never sees the cells the program chose. An answer that covers only some parameters is kept, with a warning.",
+      "What the model answers, for each placement: ASSIGN with a table, row and cell in this document for each parameter that points at a location (a row needs no cell, a column no row, a table neither), or REJECT, or UNCERTAIN. It also gives a confidence (HIGH, MEDIUM or LOW) and a reason. The model chooses the cells itself; it never sees the cells the program chose. An answer that covers only some parameters is kept, with a warning.",
       "The rule definitions also carry the examples of the cards you ticked. Examples teach the model local conventions, but the model may copy them too closely; compare with a run without examples before relying on them.",
       place ? `The ${plural(place.items, "placement", "placements")} went to the model in ${plural(place.chunksTotal, "packet", "packets")}. A packet is sent as one model call; a retry or a split adds calls.`
         : "The placements go to the model in packets. A packet is sent as one model call; a retry or a split adds calls.",
@@ -96,7 +96,7 @@ export function stageDetails(key, ctx) {
       h("p", { class: "how-line", text: "REJECT or UNCERTAIN: \"Pass 1 · rejected or unsure\", not applied." }),
       h("p", { class: "how-line", text: "Cannot be used: \"Flagged\", not applied." }),
       h("p", { class: "how-line", text: "ASSIGN, usable, with a warning other than SOURCE_OUTSIDE_DOCUMENT (for example some parameters got no cell): \"Flagged\", but still applied." }),
-      "Also not applied: a placement whose KB source rule cannot be found, and a second placement of the same rule type on the same cells.",
+      "Also not applied: a placement whose KB source rule cannot be found, and a second placement of the same rule type on the same cells and with the same input values (the one with the higher confidence stays).",
       summary ? `In this result ${number(summary.applied)} of ${plural(summary.items, "item is", "items are")} applied${lanes.DECIDE ? `, ${number(lanes.DECIDE)} need a decision` : ""}${lanes.FLAGGED ? `, ${number(lanes.FLAGGED)} are flagged` : ""}.` : null];
   }
   if (key === "extend") {
@@ -145,7 +145,7 @@ export function stageDetails(key, ctx) {
   return ["Input: the latest finished pass 1 job of this run, and the pass 2, pass 3 and pass 4 jobs linked to it.",
     "For each item the program sets a lane and decides whether it is applied, using the rules described under Judge and Extend. It adds three more rules:",
     h("p", { class: "how-line", text: "Rule mapping (rule_mapping.json): a short list, kept by the team, of rule types to FLAG (lane \"Flagged\"; an item that would be applied stays applied) or SKIP (left out of the .html file). It applies to pass 1 and pass 2 items. It was made for rule types that the KB history uses but the rule catalog did not list; check the file for its current entries." }),
-    h("p", { class: "how-line", text: "Duplicates: a second item of the same rule type on the same cells is not applied (reason DUPLICATE_PLACEMENT)." }),
+    h("p", { class: "how-line", text: "Duplicates: a second item of the same rule type on the same cells and with the same input values is not applied (reason DUPLICATE_PLACEMENT); the higher confidence stays." }),
     h("p", { class: "how-line", text: "No source rule: a pass 1 item whose KB rule instance cannot be found is not applied (reason NO_SOURCE_RULE)." }),
     "Engine comparison: each pass 1 item is compared with the table, row or cell locations the program chose in Match (Model agrees with Engine, Differs, Model only (no engine placement), Engine only, Neither placed); pass 2 items are Not compared. It never changes what is applied.",
     markupPolicyLine(result),

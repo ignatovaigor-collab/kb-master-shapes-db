@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * Purpose: compares a model decision with where the deterministic engine put the same item: AGREE or DISAGREE.
  * Place: the Studio's JudgementService.agreement; it is only a review signal, it never changes what is applied.
- * Contract: AGREE needs every placement of the model at the engine's cell under the same key; no placement is LLM_ONLY.
+ * Contract: AGREE needs each engine placement at the model's cell under its key; model-only keys are ignored.
  * Verification: AgreementTest.
  */
 public final class Agreement {
@@ -24,10 +24,10 @@ public final class Agreement {
         if (!"ASSIGN".equals(verdict)) return engine.size() > 0 ? ENGINE_ONLY : NONE;
         if (engine.size() == 0) return LLM_ONLY;
         Map<String, JsonNode> byKey = new HashMap<>();
-        for (JsonNode e : engine) byKey.put(e.path("key").asText(), e);
-        for (JsonNode p : modelPlacements) {
-            JsonNode e = byKey.get(p.path("key").asText());
-            if (e == null || !same(e, p, "T") || !same(e, p, "R") || !same(e, p, "C")) return DISAGREE;
+        for (JsonNode p : modelPlacements) byKey.put(p.path("key").asText(), p);
+        for (JsonNode e : engine) {
+            JsonNode p = byKey.get(e.path("key").asText());
+            if (p == null || !same(e, p, "T") || !same(e, p, "R") || !same(e, p, "C")) return DISAGREE;
         }
         return AGREE;
     }

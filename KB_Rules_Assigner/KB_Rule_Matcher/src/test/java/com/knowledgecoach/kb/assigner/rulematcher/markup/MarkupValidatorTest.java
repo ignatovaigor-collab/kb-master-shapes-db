@@ -78,6 +78,21 @@ class MarkupValidatorTest {
     }
 
     @Test
+    void aCellThatOnlyShowsAContentControlPlaceholderCountsAsEmpty() throws Exception {
+        JsonNode packet = MAPPER.readTree("""
+                {"document": {"code": "X-1", "T": 1, "windowId": "X-1-T01-W1", "judgeFromR": 2, "judgeToR": 3, "rowsInTable": 3},
+                 "target": {"T": 1, "rows": [{"R": 1, "cells": ["Question", "Answer"]}, {"R": 2, "cells": ["Q1", "Choose an item"]},
+                   {"R": 3, "cells": ["Q2", "< Type to add new item. >"]}], "rowMarkup": [{"R": 1, "type": "header"}]},
+                 "placedRules": [], "kbTables": []}""");
+
+        JudgementValidator.Outcome outcome = VALIDATOR.validate(packet, response(
+                control(2, 2, "TEXT", "null", "HIGH") + "," + control(3, 2, "TEXT", "null", "HIGH"), ""));
+
+        assertEquals(List.of(), entry(outcome, "X-1-T01-W1.c2.2").flags());
+        assertEquals(List.of(), entry(outcome, "X-1-T01-W1.c3.2").flags());
+    }
+
+    @Test
     void aControlThatBreaksARuleIsKeptWithAFlagAndIsNotUsable() throws Exception {
         JudgementValidator.Outcome outcome = validate(response(String.join(",",
                 control(1, 2, "TEXT", "null", "HIGH"),

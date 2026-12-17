@@ -64,6 +64,22 @@ class CmsRuleBuilderTest {
     }
 
     @Test
+    void aColumnParameterTakesTheIdOfTheTargetColElementOrBecomesAPlaceholder() throws Exception {
+        String html = "<table id=\"t1\"><colgroup><col id=\"k1\"><col id=\"k2\"></colgroup><tr id=\"r1\"><td id=\"c11\">A</td></tr></table>";
+        JsonNode rule = MAPPER.readTree("{\"parameterGroups\":[{\"parameters\":[" + param("Target Column", "tableColumn", "old", KB) + ","
+                + param("Reference", "tableColumn", "old2", KB) + "," + param("Other", "tableColumn", "old3", KB) + "]}]}");
+        Map<String, CmsRuleBuilder.Place> placed = Map.of("0.0", new CmsRuleBuilder.Place(1, null, 2),
+                "0.1", new CmsRuleBuilder.Place(1, null, 3), "0.2", new CmsRuleBuilder.Place(1, 1, 1));
+        JsonNode p = builder.build(rule, placed, TargetHtmlIds.from(Jsoup.parse(html)), TARGET, KB, "inst", stats)
+                .path("parameterGroups").get(0).path("parameters");
+
+        assertEquals("k2", p.get(0).path("providedValue").path("objectId").asText());
+        assertEquals(CmsRuleBuilder.NIL_UUID, p.get(1).path("providedValue").path("objectId").asText());
+        assertEquals(CmsRuleBuilder.NIL_UUID, p.get(2).path("providedValue").path("objectId").asText());
+        assertEquals(2, stats.placeholders);
+    }
+
+    @Test
     void landlordsThatCannotTellUsAnotherFormCountAsLocal() throws Exception {
         String kbUpper = "http://wolterskluwer.com/taakc/0A1B2C3D-KB";
         for (String[] c : new String[][] {{null, OTHER}, {KB, null}, {CmsExporter.NIL_LANDLORD, OTHER}, {KB, CmsExporter.NIL_LANDLORD},

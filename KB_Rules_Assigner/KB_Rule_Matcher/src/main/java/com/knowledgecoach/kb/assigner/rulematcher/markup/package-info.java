@@ -6,7 +6,7 @@
  * into one packet per window of rows of a table: the target rows, the placed rules, the KB tables to learn from (with the
  * control of each cell and the level and parent of each row) and the author's comments. {@link MarkupValidator} checks a
  * response: no control on a header row (one the document types header; row 1 is judged like any other row) or on a cell
- * that shows text, a SELECT only with a real KB drop-down to clone,
+ * that shows text (a content-control placeholder such as "Choose an item" is not text), a SELECT only with a real KB drop-down to clone,
  * the KB kind for a cell a rule uses, a parent row before the child with level + 1. {@link MarkupConfig} holds the size
  * limits.
  *

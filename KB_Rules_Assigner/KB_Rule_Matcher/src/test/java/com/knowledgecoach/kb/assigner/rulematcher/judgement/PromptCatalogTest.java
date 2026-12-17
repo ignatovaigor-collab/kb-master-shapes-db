@@ -12,7 +12,7 @@ class PromptCatalogTest {
     @Test
     void passOneLoadsItsPromptAndSchemaFromTheResources() throws Exception {
         PromptCatalog catalog = PromptCatalog.placement(new ObjectMapper());
-        assertEquals("kz-3", catalog.version());
+        assertEquals("kz-4", catalog.version());
         assertEquals("final_judgement", catalog.schemaName());
         assertTrue(catalog.systemPrompt().length() > 1000);
         assertTrue(catalog.schema().has("properties") || catalog.schema().has("type"));

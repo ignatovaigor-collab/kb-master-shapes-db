@@ -14,6 +14,7 @@ import java.util.Set;
 /**
  * Purpose: checks a model response against the packet it answered: each item once, only its own keys, only real cells.
  * Place: copied from the Studio's JudgementValidator; blocking problems fail the chunk, other problems become flags.
+ * Contract: a location is a cell, a row (C null), a whole column (R null, C set) or a whole table (both null).
  * Verification: JudgementValidatorTest.
  */
 public final class JudgementValidator implements ResponseValidator {
@@ -120,12 +121,20 @@ public final class JudgementValidator implements ResponseValidator {
         JsonNode rows = grids.get(table);
         boolean hasRow = !p.path("R").isNull() && !p.path("R").isMissingNode();
         boolean hasCell = !p.path("C").isNull() && !p.path("C").isMissingNode();
-        if (!hasRow) return !hasCell;
+        if (!hasRow) return !hasCell || columnExists(rows, p.path("C").asInt());
         if (rows == null) return true;
         int row = p.path("R").asInt();
         if (row < 1 || row > rows.size()) return false;
         if (!hasCell) return true;
         int cell = p.path("C").asInt();
         return cell >= 1 && cell <= rows.get(row - 1).size();
+    }
+
+    /** A whole column (R null, C set) exists when some row of the table has that many cells; an unknown grid is accepted. */
+    private static boolean columnExists(JsonNode rows, int column) {
+        if (rows == null) return column >= 1;
+        int widest = 0;
+        for (JsonNode row : rows) widest = Math.max(widest, row.size());
+        return column >= 1 && column <= widest;
     }
 }

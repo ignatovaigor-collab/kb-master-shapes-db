@@ -79,6 +79,32 @@ class JudgementValidatorTest {
     }
 
     @Test
+    void aWholeColumnIsRowNullWithAColumnThatTheTableHas() throws Exception {
+        JudgementValidator.Outcome outcome = validator.validate(packet(), response(
+                assign("X-1-001", place("g1.p1.r0", 1, null, 1), place("g1.p2.r0", 1, null, 2)),
+                assign("X-1-002", place("g1.p1.r0", 1, null, 3))));
+        assertEquals(List.of(), outcome.decisions().get(0).flags());
+        assertTrue(outcome.decisions().get(0).usable());
+        assertTrue(outcome.decisions().get(1).flags().contains("INVALID_CELL g1.p1.r0"));   // the table has 2 columns
+        assertFalse(outcome.decisions().get(1).usable());
+    }
+
+    @Test
+    void aColumnOfATableWhoseCellsAreNotInThePacketIsAcceptedWhenItIsAtLeastTheFirst() throws Exception {
+        JsonNode overviewOnly = MAPPER.readTree("""
+                {"document": {"code": "X-1", "targetTablesOverview": [{"T": 1}, {"T": 2}]},
+                 "targetTables": [{"T": 1, "rows": [["a", "b"]]}],
+                 "items": [{"itemId": "X-1-001", "ruleId": "R1", "ruleName": "Rule one", "locationParameters": [{"key": "g1.p1.r0"}]},
+                           {"itemId": "X-1-002", "ruleId": "R1", "ruleName": "Rule one", "locationParameters": [{"key": "g1.p1.r0"}]}]}""");
+
+        JudgementValidator.Outcome outcome = validator.validate(overviewOnly, response(
+                assign("X-1-001", place("g1.p1.r0", 2, null, 7)), assign("X-1-002", place("g1.p1.r0", 2, null, 0))));
+
+        assertTrue(outcome.decisions().get(0).usable());
+        assertTrue(outcome.decisions().get(1).flags().contains("INVALID_CELL g1.p1.r0"));
+    }
+
+    @Test
     void aKeyOfAnotherItemIsUnknownAndAnAssignWithoutPlacementIsUnusable() throws Exception {
         JudgementValidator.Outcome outcome = validator.validate(packet(), response(
                 assign("X-1-001", place("g9.p9.r0", 1, 1, 1)), assign("X-1-002")));

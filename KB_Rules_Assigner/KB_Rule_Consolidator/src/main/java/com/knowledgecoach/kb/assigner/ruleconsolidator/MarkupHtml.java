@@ -1,6 +1,7 @@
 package com.knowledgecoach.kb.assigner.ruleconsolidator;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.knowledgecoach.kb.assigner.common.Placeholders;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,11 +11,12 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jsoup.parser.Parser;
 
 /**
  * Purpose: writes the applied markup entries into the HTML text of a target: controls in empty cells, parents on rows.
  * Place: used by CmsExporter after the rules script is set; edits are made on the text so the rest stays byte for byte.
- * Contract: a cell with text or a control, or an element not found, is skipped and counted, never changed.
+ * Contract: a cell with text or a control, or a missing element, is skipped and counted; a placeholder is replaced.
  * Verification: MarkupHtmlTest and CmsExporterTest.
  */
 final class MarkupHtml {
@@ -64,12 +66,16 @@ final class MarkupHtml {
                 continue;
             }
             String inner = html.substring(start.end(), end.start());
+            String innerText = Parser.unescapeEntities(TAGS.matcher(inner).replaceAll(""), false).replace('\u00a0', ' ');
             if (INTERACTIVE.matcher(inner).find()) {
                 skip(stats.controlsSkipped, "CELL_HAS_CONTROL");
-            } else if (inner.toLowerCase().contains("<table") || !TAGS.matcher(inner).replaceAll("").replace("&nbsp;", " ").isBlank()) {
+            } else if (inner.toLowerCase().contains("<table") || !innerText.isBlank() && !Placeholders.isPlaceholder(innerText)) {
                 skip(stats.controlsSkipped, "CELL_NOT_EMPTY");
-            } else {
+            } else if (innerText.isBlank()) {
                 edits.add(new Edit(end.start(), end.start(), control));
+                stats.controlsWritten++;
+            } else {
+                edits.add(new Edit(start.end(), end.start(), inner.replaceAll("(?:^|(?<=>))[^<>]+(?=<|$)", "") + control));
                 stats.controlsWritten++;
             }
         }

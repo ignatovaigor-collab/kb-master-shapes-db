@@ -10,11 +10,11 @@ import java.util.HexFormat;
 
 /**
  * Purpose: the versioned system prompt and output schema of one LLM pass; every result records the version and hash.
- * Place: from the Studio's PromptCatalog; pass 1 (blind placement judgement, kz-3) loads its files from the resources.
+ * Place: from the Studio's PromptCatalog; pass 1 (blind placement judgement, kz-4) loads its files from the resources.
  * Verification: PromptCatalogTest.
  */
 public final class PromptCatalog {
-    public static final String PLACEMENT_VERSION = "kz-3";
+    public static final String PLACEMENT_VERSION = "kz-4";
     public static final String PLACEMENT_SCHEMA_NAME = "final_judgement";
     public static final String EXTENSION_VERSION = "ext-1";
     public static final String EXTENSION_SCHEMA_NAME = "ext_check";
