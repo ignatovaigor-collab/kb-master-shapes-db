@@ -117,7 +117,7 @@ class StudioServerTest {
         assertEquals(200, page.statusCode());
         assertTrue(page.headers().firstValue("Content-Type").orElse("").startsWith("text/html"));
         assertTrue(page.headers().firstValue("Content-Security-Policy").orElse("").contains("default-src 'self'"));
-        assertTrue(page.body().contains("KC Rules Studio"));
+        assertTrue(page.body().contains("Rules Studio"));
 
         HttpResponse<String> script = get("/js/app.js");
         assertEquals(200, script.statusCode());

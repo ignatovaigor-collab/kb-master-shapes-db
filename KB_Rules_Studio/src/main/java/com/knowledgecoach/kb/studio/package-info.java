@@ -1,5 +1,5 @@
 /**
- * KC Rules Studio: a local web tool that drives the KB build and the rule assignment of the other modules.
+ * Rules Studio: a local web tool that drives the KB build and the rule assignment of the other modules.
  *
  * <p>{@link com.knowledgecoach.kb.studio.Main} starts {@code server.StudioServer} with the settings of
  * {@link StudioConfig} (command line first, then STUDIO_* variables). {@link AzureStatus} tells the UI whether Azure

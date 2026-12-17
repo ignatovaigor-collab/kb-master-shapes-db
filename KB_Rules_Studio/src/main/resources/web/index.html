@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KC Rules Studio</title>
+  <title>Rules Studio</title>
   <link rel="stylesheet" href="/css/studio.css">
 </head>
 <body>
   <header class="app-header">
     <div>
       <p class="eyebrow">KNOWLEDGE COACH</p>
-      <h1>KC Rules Studio</h1>
+      <h1>Rules Studio</h1>
     </div>
     <nav class="ws-tabs" aria-label="Workspaces">
       <button type="button" class="ws-tab active" id="tab-kb" title="Build, approve and publish the Knowledge Base that rule assignment reads">Manage Knowledge Base</button>
@@ -18,7 +18,10 @@
       <button type="button" class="ws-tab" id="tab-assign" title="Assign rules to a document of the open title, review the result and download the file for the CMS">Assign Rules</button>
       <button type="button" class="ws-tab" id="tab-instr" title="Maintain the prompts and the rule cards the model is given, with versions, and check them before a run">Manage Instructions</button>
     </nav>
-    <div class="header-status" id="header-status"></div>
+    <div class="header-right">
+      <div class="header-status" id="header-status"></div>
+      <p class="tagline">The means are incidental. The desirable outcome is essential.</p>
+    </div>
   </header>
 
   <div id="message" class="message hidden" role="status" aria-live="polite"></div>

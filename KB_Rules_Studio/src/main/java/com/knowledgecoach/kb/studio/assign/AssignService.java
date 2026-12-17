@@ -402,7 +402,7 @@ public final class AssignService {
             if (exit != 0) throw new IllegalStateException(STEP_NAMES[i] + " failed with exit code " + exit + "; see the job log");
         }
         JsonNode summary = mapper.readTree(consolidatedFile(plan.work(), plan.code(), plan.runId()).toFile()).path("summary");
-        finishPlan(plan, summary.path("applied").asInt() + " of " + summary.path("items").asInt() + " items proposed");
+        finishPlan(plan, summary.path("applied").asInt() + " of " + summary.path("items").asInt() + " items analyzed (pass 1 + pass 2)");
         if (ownJob) context.progress(plan.steps().size(), plan.steps().size(), "Done");
     }
 

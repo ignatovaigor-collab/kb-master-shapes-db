@@ -4,7 +4,7 @@ import com.knowledgecoach.kb.studio.server.StudioServer;
 import java.io.PrintStream;
 
 /**
- * Purpose: starts the KC Rules Studio: a local web server with the browser UI, the JSON API and the job runner.
+ * Purpose: starts the Rules Studio: a local web server with the browser UI, the JSON API and the job runner.
  * Place: the shaded jar's main class; run it from the KB_Rules_Studio folder, then open the printed address.
  * Contract: a bad setting exits with 1; --help prints the options; a started server runs until the process is stopped.
  * Verification: StudioConfigTest.
@@ -29,7 +29,7 @@ public final class Main {
         }
         StudioServer server = StudioServer.start(config, System.getenv());
         Runtime.getRuntime().addShutdownHook(new Thread(server::close, "studio-shutdown"));
-        System.out.println("KC Rules Studio is running at http://127.0.0.1:" + server.port() + "/ (this computer only)");
+        System.out.println("Rules Studio is running at http://127.0.0.1:" + server.port() + "/ (this computer only)");
         System.out.println("KB database: " + config.kbDb());
         System.out.println("Run database: " + config.runDb());
         System.out.println("Work folder: " + config.workDir());

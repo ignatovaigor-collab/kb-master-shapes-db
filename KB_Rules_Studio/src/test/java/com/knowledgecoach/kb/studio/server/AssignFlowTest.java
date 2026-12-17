@@ -196,7 +196,7 @@ class AssignFlowTest {
         assertEquals(List.of("process", "select-parent", "select-parent", "purge-runs", "match-rules", "judge", "extend", "suggest", "markup", "consolidate"), launcher.subs());
         JsonNode assigned = json(get(target(title, "AID-837")), 200);
         assertEquals("ASSIGNED", assigned.path("stage").asText());
-        assertEquals("2 of 3 items proposed", assigned.path("message").asText());
+        assertEquals("2 of 3 items analyzed (pass 1 + pass 2)", assigned.path("message").asText());
         String runId = assigned.path("dynamic").path("runId").asText();
         assertTrue(runId.startsWith("studiodyn-2025-cira-AID-837-"));
         for (String sub : List.of("match-rules", "judge", "extend", "suggest", "markup", "consolidate")) assertEquals(runId, FakeLauncher.arg(launcher.lastCall(sub), "--run-id"));
@@ -451,7 +451,7 @@ class AssignFlowTest {
 
         JsonNode assigned = json(get(target(title, "AID-837")), 200);
         assertEquals("ASSIGNED", assigned.path("stage").asText());
-        assertEquals("2 of 3 items proposed", assigned.path("message").asText());
+        assertEquals("2 of 3 items analyzed (pass 1 + pass 2)", assigned.path("message").asText());
         assertTrue(launcher.subs().contains("consolidate"), "the result is still made");
     }
 

@@ -77,7 +77,7 @@ function nowLine(running, progress) {
 }
 
 function docRow(app, t) {
-  const text = { ASSIGNED: `assigned · ${t.message ?? ""}`, FAILED: `failed · ${t.message ?? ""}`, PARENT_CONFIRMED: t.message ?? "not assigned" }[t.stage]
+  const text = { ASSIGNED: `applied · ${t.message ?? ""}`, FAILED: `failed · ${t.message ?? ""}`, PARENT_CONFIRMED: t.message ?? "not assigned" }[t.stage]
     ?? (/^waiting/i.test(t.message ?? "") ? "waiting" : `running · ${t.message ?? ""}`);
   return h("li", { class: "batch-doc batch-" + t.stage.toLowerCase() },
     h("button", { type: "button", title: `Open ${t.code}`, onclick: () => app.selectTarget(t.code).catch(e => app.notify(e.message)) }, t.code),
