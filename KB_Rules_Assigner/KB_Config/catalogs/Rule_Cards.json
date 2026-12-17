@@ -1,7 +1,7 @@
 {
   "format" : "kc-rule-cards/1",
-  "exportedAt" : "2026-12-16T13:05:46.331077900Z",
-  "catalogSha256" : "9e58d2f8e9147bf4426551657d0ee5333333b52a40098658ce647440b0f72c76",
+  "exportedAt" : "2026-12-16T21:26:29.211064600Z",
+  "catalogSha256" : "9f0d424e16a9683925cb96e16dae68b4ba12c154ce5e4c0947fe477eba1541c0",
   "cards" : [ {
     "ruleId" : "01HNE3DRWYBD3TWW6EBNQJ1YW2",
     "name" : "Library Item Not Applicable",
@@ -522,6 +522,38 @@
     "author" : "Igor",
     "reason" : "Imported from the static rule cards file",
     "createdAt" : "2026-12-13T03:23:09.351174200Z"
+  }, {
+    "ruleId" : "01M0X9S6CQJB8HWX841B9QM2S8",
+    "name" : "Flow Data (AND/OR with Visibility Control)",
+    "versionNo" : 1,
+    "body" : "RULE CONTEXT — Flow Data (AND/OR with Visibility Control) (01M0X9S6CQJB8HWX841B9QM2S8)\nCategory: Data Flow\nPurpose: Flows data from one location to another using a predefined template row in the target location. The flow will execute even if the source row is hidden.\n\nPARAMETER CONSTRAINTS (names, types, nullability, repeatability and group status are in the rule definition)\n- A group with groupRequired false is optional: do not invent it; if it is used, supply every member that is not nullable.\n- AND-Conditions and OR-Conditions are optional repeatable groups of a cell and an Answer; each Answer must be an option of its cell's input control.\n- All referenced objects must resolve in the current document/package, and the proposed instance must not duplicate an existing instance.\n\nRULE GUIDANCE\n- Use when a value must flow from a source cell (Value Source) into a template row of the destination (Target), optionally only when conditions on other cells hold, and the flow must still run when the source row is hidden by visibility rules.\n- Confirm the Value Source cell, the target template row and, when conditions are used, each condition cell with its answer. Target Value is normally left empty so that the source cell's value flows; fill it only to flow fixed text instead.\n- Alternatives that may each trigger the flow belong in OR-Conditions; requirements that must all hold belong in AND-Conditions. In the KB most instances carry two to four OR-Conditions cells on the source row.\n- Use Flow Data when there is no need to flow from a hidden source row, and Flow Data (by Entity) when the flow depends on the entity row.\n\nBINDING (which table objects each parameter group uses)\n- Bind Target to the flow template row of the destination table and Value Source to the cell of the source row whose value flows. Condition cells are cells of the source table; each Answer is one of that cell's options.\n- Is Conditions Logical OR is stored as false in every KB instance, including those that use OR-Conditions; keep it false.\n- In the KB this rule is placed mainly on the KBA-400 series controls forms and on KBA-102, KBA-103 and KBA-105.",
+    "author" : "Copilot",
+    "reason" : "Imported from a file exported 2026-12-16T21:04:33.017312Z (version 1 there)",
+    "createdAt" : "2026-12-16T21:04:51.898760500Z"
+  }, {
+    "ruleId" : "01M0V0N1KN9HNZ1E3EEJRKZAQG",
+    "name" : "Flow Link to Risk (by Column)",
+    "versionNo" : 1,
+    "body" : "RULE CONTEXT — Flow Link to Risk (by Column) (01M0V0N1KN9HNZ1E3EEJRKZAQG)\nCategory: Risk and Program Step Rules\nPurpose: Maintains flow-to-risk relationships across tables. Reads selected risks from the source column and updates linked flow step names on the corresponding risk records within the same and cross form.\n\nPARAMETER CONSTRAINTS (names, types, nullability, repeatability and group status are in the rule definition)\n- Source and Target are table columns, not cells or rows.\n- All referenced objects must resolve in the current document/package, and the proposed instance must not duplicate an existing instance.\n\nRULE GUIDANCE\n- Use when the risks selected in a column of a step table (the Link to Risk answers) must keep the flow step names up to date on the linked risk records, for a whole column at once.\n- Confirm the source column that holds the linked-risk selections and the target column that lists the linked flow step names.\n- Use Flow Link to Risk when the link is placed per step row (cell level), and Flow Link to Risk Multiple (by Column) when the step names of several other forms are listed against one risk.\n- In the KB it appears on the audit program forms (two instances per form) and on KBA-502, which gathers the steps of all of them.\n\nBINDING (which table objects each parameter group uses)\n- Source is the column of the step table that holds the Link to Risk selections; Target is the column of the risk table that receives the step names. Place one instance per source and target column pair.\n- The rule works within one form or across forms; it has no Source Form parameter.",
+    "author" : "Copilot",
+    "reason" : "Imported from a file exported 2026-12-16T21:04:33.017312Z (version 1 there)",
+    "createdAt" : "2026-12-16T21:04:51.932274200Z"
+  }, {
+    "ruleId" : "01M0V0N1KPYJ6HMTQW4BKFN8DR",
+    "name" : "Flow Link to Risk Multiple (by Column)",
+    "versionNo" : 1,
+    "body" : "RULE CONTEXT — Flow Link to Risk Multiple (by Column) (01M0V0N1KPYJ6HMTQW4BKFN8DR)\nCategory: Risk and Program Step Rules\nPurpose: Maintains flow-to-risk relationships across forms. Reads selected risks from a source column and updates linked flow step names on the corresponding risk records. Supports both same-form and cross-form Flow Link to Risk scenarios.\n\nPARAMETER CONSTRAINTS (names, types, nullability, repeatability and group status are in the rule definition)\n- Source Form is a form; Source and Target are table columns, not cells or rows.\n- All referenced objects must resolve in the current document/package, and the proposed instance must not duplicate an existing instance.\n\nRULE GUIDANCE\n- Use when the step names of other forms must be listed against a risk on one summary form: each instance names the source form, the Link to Risk column in it, and the target column on the form that carries the rule.\n- Confirm the Source Form (a different form from the one that carries the rule), the source column and the target column.\n- Use Flow Link to Risk (by Column) when no source form needs to be named, and Flow Link to Risk (Multiple) when the link is placed per step row.\n- In the KB all instances are on KBA-502, one per source audit form.\n\nBINDING (which table objects each parameter group uses)\n- Bind Source Form to the form that holds the steps, Source to its Link to Risk column, and Target to the column of the summary form's risk table that receives the step names. Place one instance per source form.",
+    "author" : "Copilot",
+    "reason" : "Imported from a file exported 2026-12-16T21:04:33.017312Z (version 1 there)",
+    "createdAt" : "2026-12-16T21:04:51.964274300Z"
+  }, {
+    "ruleId" : "01M33VVCHBZPWNW459BF13Q3XK",
+    "name" : "Flow Risk (Risk Summary Fields)",
+    "versionNo" : 1,
+    "body" : "RULE CONTEXT — Flow Risk (Risk Summary Fields) (01M33VVCHBZPWNW459BF13Q3XK)\nCategory: Risk and Program Step Rules\nPurpose: Flows Risk data from Risk Summary to another using target row and mapping of the risk attributes\n\nPARAMETER CONSTRAINTS (names, types, nullability, repeatability and group status are in the rule definition)\n- Risk Mapping is a repeatable group, required at least once: each entry pairs a cell with one or more risk attributes.\n- All referenced objects must resolve in the current document/package, and the proposed instance must not duplicate an existing instance.\n\nRULE GUIDANCE\n- Use when a row of the destination table must be filled from the attributes of each risk of a chosen level: set the Risk Type, the template row (Target Row) and, in Risk Mapping, which destination cell receives which risk attribute(s).\n- Confirm the Risk Type that matches the table's risk level and each mapping: the cell in the target row and the one or more risk attributes combined into it.\n- Use Flow Risk (Risk Summary) when the risk record flows into a template row without attribute mapping.\n\nBINDING (which table objects each parameter group uses)\n- Risk Type selects the risk level (the KB uses spRisk and fsRisk); Target Row is the template row of the destination table; each Risk Mapping entry pairs a cell of that row with a list of risk attributes. Place one instance per risk type.",
+    "author" : "Copilot",
+    "reason" : "Imported from a file exported 2026-12-16T21:04:33.017312Z (version 1 there)",
+    "createdAt" : "2026-12-16T21:04:51.995794600Z"
   } ],
-  "count" : 65
+  "count" : 69
 }

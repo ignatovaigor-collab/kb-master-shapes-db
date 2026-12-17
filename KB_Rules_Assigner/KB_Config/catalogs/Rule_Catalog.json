@@ -4468,6 +4468,301 @@
                     ]
                 }
             ]
+        },
+        {
+            "ruleId": "01M0X9S6CQJB8HWX841B9QM2S8",
+            "categoryId": "01GZPHMAE20182HP9H6SDBVQ4F",
+            "humanReadableName": "Flow Data (AND/OR with Visibility Control)",
+            "descriptionText": "Flows data from one location to another using a predefined template row in the target location. The flow will execute even if the source row is hidden.",
+            "parameterGroups": [
+                {
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "AND-Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item. When there are multiple then AND operator will used.",
+                    "minOccurrences": 0,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": [
+                                "tableCell"
+                            ],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": [
+                                "linkedParameter0"
+                            ],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                },
+                {
+                    "typeHint": "MasterRules.DataStructures.Condition",
+                    "canRepeat": true,
+                    "name": "OR-Conditions",
+                    "instruction": "Used when any question's value needs to be checked. This will always be a list when it's used, even if the list only contains one item. When there are multiple then OR operator will used.",
+                    "minOccurrences": 0,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": [
+                                "tableCell"
+                            ],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "cell",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "System.String",
+                            "parameterName": "Answer",
+                            "parameterType": [
+                                "linkedParameter0"
+                            ],
+                            "canBeNull": false,
+                            "humanReadableParameterName": "Answer",
+                            "inputSequence": 40,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                },
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target",
+                            "parameterType": [
+                                "tableRow"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Target of a rule (could be table, table row, table column, table cell, or a section of text depending on rule).",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "System.String",
+                            "parameterName": "Target Value",
+                            "parameterType": [
+                                "Constant"
+                            ],
+                            "canBeNull": true,
+                            "instruction": "Used to set or determine the value of the target cell when used with [Target].",
+                            "humanReadableParameterName": "Target Value",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "Value Source",
+                            "parameterType": [
+                                "tableCell"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Used to get the value of a source question instead of setting a specific value.",
+                            "humanReadableParameterName": "Value Source",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "System.Boolean",
+                            "parameterName": "Is Conditions Logical OR",
+                            "parameterType": [
+                                "Boolean"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Used when both AND and OR conditions are needed. When checked the OR operator will be used between the AND and OR conditions, otherwise the AND operator will be used.",
+                            "humanReadableParameterName": "Is Conditions Logical OR",
+                            "inputSequence": 50,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "ruleId": "01M0V0N1KN9HNZ1E3EEJRKZAQG",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Link to Risk (by Column)",
+            "descriptionText": "Maintains flow-to-risk relationships across tables. Reads selected risks from the source column and updates linked flow step names on the corresponding risk records within the same and cross form.",
+            "parameterGroups": [
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source",
+                            "parameterType": [
+                                "tableColumn"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Select the column containing the flow step's linked risks. The rule reads the selected risk values from this column and uses them to determine which risks should be linked to the flow step.",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                },
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": [
+                                "tableColumn"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Select the target column where the rule manages linked flow step references. The rule updates the linked flow step names for the corresponding risks based on the values selected in the source column.",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "ruleId": "01M0V0N1KPYJ6HMTQW4BKFN8DR",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Link to Risk Multiple (by Column)",
+            "descriptionText": "Maintains flow-to-risk relationships across forms. Reads selected risks from a source column and updates linked flow step names on the corresponding risk records. Supports both same-form and cross-form Flow Link to Risk scenarios.",
+            "parameterGroups": [
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.FormInformation",
+                            "parameterName": "Source Form",
+                            "parameterType": [
+                                "kcForm"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Automatically populated based on the selected Source and Target parameters.",
+                            "humanReadableParameterName": "Source Form",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Source",
+                            "parameterType": [
+                                "tableColumn"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Select the column containing the risk selections used to create and maintain flow-to-risk relationships.",
+                            "humanReadableParameterName": "Source",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                },
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.ContentObject",
+                            "parameterName": "Target",
+                            "parameterType": [
+                                "tableColumn"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Select the column where linked flow step names are maintained for the related risks.",
+                            "humanReadableParameterName": "Target",
+                            "inputSequence": 0,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "ruleId": "01M33VVCHBZPWNW459BF13Q3XK",
+            "categoryId": "01GZPHN757J8JY9YMPKAN3DYWK",
+            "humanReadableName": "Flow Risk (Risk Summary Fields)",
+            "descriptionText": "Flows Risk data from Risk Summary to another using target row and mapping of the risk attributes",
+            "parameterGroups": [
+                {
+                    "canRepeat": false,
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "System.String",
+                            "parameterName": "riskType",
+                            "parameterType": [
+                                "riskType"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "The risk type this rule applies to. The target row is created or updated only for risks of this type.",
+                            "humanReadableParameterName": "Risk Type",
+                            "inputSequence": 20,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "MasterRules.DataStructures.RowCollection",
+                            "parameterName": "Target Row",
+                            "parameterType": [
+                                "tableRow"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Target Row of a rule (the row related to the target question).",
+                            "humanReadableParameterName": "Target Row",
+                            "inputSequence": 30,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                },
+                {
+                    "typeHint": "MasterRules.DataStructures.RiskQuestionProperty",
+                    "canRepeat": true,
+                    "name": "Risk Mapping",
+                    "instruction": "Mapping Risk Input fields with Question",
+                    "minOccurrences": 1,
+                    "parameters": [
+                        {
+                            "typeHint": "MasterRules.DataStructures.QuestionProperty",
+                            "parameterName": "cell",
+                            "parameterType": [
+                                "tableCell"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "The cell in the target row that receives the value of the selected risk attribute(s).",
+                            "humanReadableParameterName": "Cell",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        },
+                        {
+                            "typeHint": "System.String",
+                            "parameterName": "Risk Attribute",
+                            "parameterType": [
+                                "riskAttributes"
+                            ],
+                            "canBeNull": false,
+                            "instruction": "Select one or more risk attributes. Their values are combined into the cell.",
+                            "humanReadableParameterName": "Risk Attribute",
+                            "inputSequence": 10,
+                            "groupRepeatIndex": 0
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }
