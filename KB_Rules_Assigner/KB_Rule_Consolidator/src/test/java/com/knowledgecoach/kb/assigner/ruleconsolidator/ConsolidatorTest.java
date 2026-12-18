@@ -570,6 +570,54 @@ class ConsolidatorTest {
         assertEquals("DUPLICATE_PLACEMENT", item(result, "X-1-006").path("reason").asText());
     }
 
+    @Test
+    void instancesThatPointAtDifferentObjectsOfAnotherFormAreNotDuplicates() throws Exception {
+        externalProposal("S1", "obj-a");
+        externalProposal("S6", "obj-b");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertTrue(item(result, "X-1-001").path("applied").asBoolean());
+        assertTrue(item(result, "X-1-006").path("applied").asBoolean());
+    }
+
+    @Test
+    void instancesThatPointAtTheSameObjectOfAnotherFormAreStillDuplicates() throws Exception {
+        externalProposal("S1", "obj-a");
+        externalProposal("S6", "obj-a");
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertEquals("DUPLICATE_PLACEMENT", item(result, "X-1-006").path("reason").asText());
+    }
+
+    @Test
+    void aReferenceWithNoValueTextIsToldApartByItsTargetObjectToo() throws Exception {
+        externalProposal("S1", "obj-a", true);
+        externalProposal("S6", "obj-b", true);
+
+        ObjectNode result = consolidator(RuleNameMapping.EMPTY).consolidate("r1", null, null);
+
+        assertTrue(item(result, "X-1-006").path("applied").asBoolean());
+    }
+
+    private void externalProposal(String source, String objectId) throws Exception {
+        externalProposal(source, objectId, false);
+    }
+
+    private void externalProposal(String source, String objectId, boolean blankValue) throws Exception {
+        String value = blankValue ? "null" : "\"{\\\"objectType\\\":\\\"tableCell\\\",\\\"objectId\\\":\\\"" + objectId + "\\\"}\"";
+        String raw = "{\"parameterMappings\":[{\"groupPosition\":1,\"parameterPosition\":2,\"repetitionIndex\":0,"
+                + "\"method\":\"PRESERVE_EXTERNAL_REFERENCE\",\"targetObjectId\":\"" + objectId + "\",\"targetValueJson\":" + value + "}]}";
+        try (Connection c = database.connect(); PreparedStatement p = c.prepareStatement(
+                "INSERT INTO run_rule_proposal(inheritance_run_id,reference_build_id,run_document_id,rule_id,placement_method,decision,"
+                        + "source_rule_instance_id,provenance_json,raw_proposal_json) VALUES('r1','b1',1,'R1','DIRECT_LINEAGE','AUTO',?,'{}',?)")) {
+            p.setString(1, source);
+            p.setString(2, raw);
+            p.executeUpdate();
+        }
+    }
+
     private void proposal(String source, String answer) throws Exception {
         String raw = "{\"parameterMappings\":[{\"groupPosition\":0,\"parameterPosition\":1,\"repetitionIndex\":0,"
                 + "\"targetValueJson\":\"{\\\"objectId\\\":\\\"c\\\",\\\"inputValue\\\":\\\"" + answer + "\\\"}\"}]}";

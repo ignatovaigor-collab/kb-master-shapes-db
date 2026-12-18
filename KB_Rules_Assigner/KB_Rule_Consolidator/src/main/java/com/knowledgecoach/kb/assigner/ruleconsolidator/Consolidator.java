@@ -14,7 +14,7 @@ import java.util.TreeMap;
 /**
  * Purpose: merges pass 1 and 2 into placements; adds the pass 4 markup entries, pass 3 suggestions and needed controls.
  * Place: stage 3; pass 1 is applied when usable (as the Studio exported it), pass 2 only at the policy confidence.
- * Contract: run database only; a duplicate needs the same rule, cells and input values (higher confidence stays).
+ * Contract: run database only; a duplicate needs the same rule, cells, values and other-form sources (best stays).
  * Verification: ConsolidatorTest.
  */
 public final class Consolidator {
@@ -321,7 +321,7 @@ public final class Consolidator {
         return item;
     }
 
-    /** Same rule, same input values, same cells under the same parameter keys; null when there is nothing to compare. */
+    /** Same rule, same input values and other-form sources, same cells under the same keys; null when nothing is to compare. */
     private static String duplicateKey(String ruleId, JsonNode placements, String values) {
         List<String> parts = new ArrayList<>();
         for (JsonNode p : placements) {

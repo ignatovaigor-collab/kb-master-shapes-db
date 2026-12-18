@@ -96,7 +96,7 @@ export function stageDetails(key, ctx) {
       h("p", { class: "how-line", text: "REJECT or UNCERTAIN: \"Pass 1 · rejected or unsure\", not applied." }),
       h("p", { class: "how-line", text: "Cannot be used: \"Flagged\", not applied." }),
       h("p", { class: "how-line", text: "ASSIGN, usable, with a warning other than SOURCE_OUTSIDE_DOCUMENT (for example some parameters got no cell): \"Flagged\", but still applied." }),
-      "Also not applied: a placement whose KB source rule cannot be found, and a second placement of the same rule type on the same cells and with the same input values (the one with the higher confidence stays).",
+      "Also not applied: a placement whose KB source rule cannot be found, and a second placement of the same rule type on the same cells and with the same input values and sources in other forms (the one with the higher confidence stays).",
       summary ? `In this result ${number(summary.applied)} of ${plural(summary.items, "item is", "items are")} applied${lanes.DECIDE ? `, ${number(lanes.DECIDE)} need a decision` : ""}${lanes.FLAGGED ? `, ${number(lanes.FLAGGED)} are flagged` : ""}.` : null];
   }
   if (key === "extend") {
@@ -145,7 +145,7 @@ export function stageDetails(key, ctx) {
   return ["Input: the latest finished pass 1 job of this run, and the pass 2, pass 3 and pass 4 jobs linked to it.",
     "For each item the program sets a lane and decides whether it is applied, using the rules described under Judge and Extend. It adds three more rules:",
     h("p", { class: "how-line", text: "Rule mapping (rule_mapping.json): a short list, kept by the team, of rule types to FLAG (lane \"Flagged\"; an item that would be applied stays applied) or SKIP (left out of the .html file). It applies to pass 1 and pass 2 items. It was made for rule types that the KB history uses but the rule catalog did not list; check the file for its current entries." }),
-    h("p", { class: "how-line", text: "Duplicates: a second item of the same rule type on the same cells and with the same input values is not applied (reason DUPLICATE_PLACEMENT); the higher confidence stays." }),
+    h("p", { class: "how-line", text: "Duplicates: a second item of the same rule type on the same cells and with the same input values and sources is not applied (reason DUPLICATE_PLACEMENT); the higher confidence stays." }),
     h("p", { class: "how-line", text: "No source rule: a pass 1 item whose KB rule instance cannot be found is not applied (reason NO_SOURCE_RULE)." }),
     "Engine comparison: each pass 1 item is compared with the table, row or cell locations the program chose in Match (Model agrees with Engine, Differs, Model only (no engine placement), Engine only, Neither placed); pass 2 items are Not compared. It never changes what is applied.",
     markupPolicyLine(result),

@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Purpose: reads a run's pass 1 and 2 judgement jobs: decisions, item sources, pass 1 parameters, extension packets.
  * Place: the consolidator's only input; it reads the tables the matcher wrote and never calls the matcher's classes.
- * Contract: read-only; takes the latest attempt of a job's document; input values come from the run's proposals.
+ * Contract: read-only; takes the latest attempt of a job's document; fingerprints come from the run's proposals.
  * Verification: ConsolidatorTest.
  */
 public final class DecisionReader {
@@ -111,8 +111,9 @@ public final class DecisionReader {
     }
 
     /**
-     * KB rule instance id to the input values it carries (answer choices, preset values) as one comparable text. Two instances
-     * of one rule on the same cells that differ in these values are different rules, not duplicates; absent when there are none.
+     * KB rule instance id to the input values it carries (answer choices, preset values) and the objects of other forms it
+     * points at, as one comparable text. Two instances of one rule on the same cells that differ in these are different rules,
+     * not duplicates; absent when there are none.
      */
     public Map<String, String> valueFingerprints(String runId) throws Exception {
         Map<String, String> out = new LinkedHashMap<>();
@@ -130,21 +131,27 @@ public final class DecisionReader {
         return out;
     }
 
-    /** The input values of a proposal's parameter mappings, by group, parameter and repetition, in a fixed order. */
+    /** The input values and the other-form sources of a proposal's parameter mappings, by group, parameter and repetition. */
     String fingerprintOf(JsonNode proposal) {
         java.util.TreeSet<String> parts = new java.util.TreeSet<>();
         for (JsonNode mapping : proposal.path("parameterMappings")) {
+            String position = mapping.path("groupPosition").asInt() + "." + mapping.path("parameterPosition").asInt() + "."
+                    + mapping.path("repetitionIndex").asInt();
+            JsonNode parsed = mapper.createObjectNode();
             String value = mapping.path("targetValueJson").asText("");
-            if (value.isBlank()) continue;
-            JsonNode input;
-            try {
-                input = mapper.readTree(value).path("inputValue");
-            } catch (Exception ignored) {
-                continue;
+            if (!value.isBlank()) {
+                try {
+                    parsed = mapper.readTree(value);
+                } catch (Exception ignored) {
+                    // an unreadable value adds nothing to the fingerprint
+                }
             }
-            if (input.isMissingNode() || input.isNull()) continue;
-            parts.add(mapping.path("groupPosition").asInt() + "." + mapping.path("parameterPosition").asInt() + "."
-                    + mapping.path("repetitionIndex").asInt() + "=" + input);
+            if ("PRESERVE_EXTERNAL_REFERENCE".equals(mapping.path("method").asText())) {
+                String source = parsed.path("objectId").asText(mapping.path("targetObjectId").asText(""));
+                if (!source.isEmpty()) parts.add(position + "=ref:" + source);
+            }
+            JsonNode input = parsed.path("inputValue");
+            if (!input.isMissingNode() && !input.isNull()) parts.add(position + "=" + input);
         }
         return String.join("|", parts);
     }
