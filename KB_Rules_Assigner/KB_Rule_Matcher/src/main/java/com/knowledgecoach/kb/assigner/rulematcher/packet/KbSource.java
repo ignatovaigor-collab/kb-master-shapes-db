@@ -20,9 +20,9 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 /**
- * Purpose: reads what the model may see of one KB parent document: tables, controls, comments, HTML rows, row levels.
+ * Purpose: reads what the model may see of one KB parent: tables, controls, comments, HTML rows, columns and sections.
  * Place: the KB half of the Studio's JudgementPacketBuilder and ReferenceTableContextService (read-only connection).
- * Contract: queries are bound to the build and the parent's document id, except formCodeOfObject (any document).
+ * Contract: bound to the build and parent document id (except formCodeOfObject); the HTML tree is read once.
  * Verification: PacketBuilderTest, KbTableMarkupTest.
  */
 final class KbSource {
@@ -316,36 +316,310 @@ final class KbSource {
             row.put("rowInTable", index + 1);
             row.put("rowsInTable", siblings.size());
         }
+        loadHtmlTree();
+        HtmlNode container = htmlNodes.get(tbodyPk);
+        long tablePk = container == null ? -1 : "html:table".equals(container.type()) ? container.pk() : container.parent();
+        if (htmlTableOrder.contains(tablePk) && isOneByOne(tablePk)) row.set("tablesAround", tablesAround(tablePk));
         return row;
     }
 
-    private void fillCell(ObjectNode cell, long tdPk) throws Exception {
-        String sql = """
-                WITH RECURSIVE d(pk) AS (SELECT ? UNION ALL SELECT o.object_pk FROM ref_document_object o JOIN d ON o.parent_object_pk=d.pk
-                                          WHERE o.build_id=?)
-                SELECT o.object_pk, o.object_type, o.displayed_text FROM ref_document_object o JOIN d ON o.object_pk=d.pk
-                WHERE o.build_id=? ORDER BY o.sequence_index""";
-        List<String> text = new ArrayList<>();
-        ObjectNode control = null;
-        try (PreparedStatement s = db.prepareStatement(sql)) {
-            s.setLong(1, tdPk);
-            s.setString(2, buildId);
-            s.setString(3, buildId);
+    private static final int COLUMN_ROWS = 3;
+    private static final int COLUMN_CONTROL_SCAN = 40;
+
+    /**
+     * A KB column (a col element, which carries no table or cell number): its 1-based position, the column count, and the
+     * cells of that column in the first rows next to each row's first cell. Null for an object that is not a column.
+     */
+    ObjectNode htmlColumn(String canonicalId) throws Exception {
+        long colPk;
+        long parentPk;
+        try (PreparedStatement s = db.prepareStatement(
+                "SELECT object_pk, parent_object_pk, object_type FROM ref_document_object WHERE build_id=? AND document_id=? AND canonical_id=?")) {
+            s.setString(1, buildId);
+            s.setLong(2, documentId);
+            s.setString(3, canonicalId);
+            try (ResultSet r = s.executeQuery()) {
+                if (!r.next() || !"html:col".equals(r.getString(3))) return null;
+                colPk = r.getLong(1);
+                parentPk = r.getLong(2);
+            }
+        }
+        long tablePk = parentPk;
+        try (PreparedStatement s = db.prepareStatement("SELECT object_type, parent_object_pk FROM ref_document_object WHERE build_id=? AND object_pk=?")) {
+            s.setString(1, buildId);
+            s.setLong(2, parentPk);
+            try (ResultSet r = s.executeQuery()) {
+                if (r.next() && "html:colgroup".equals(r.getString(1))) tablePk = r.getLong(2);
+            }
+        }
+        List<Long> cols = new ArrayList<>(children(tablePk, "html:col"));
+        for (long group : children(tablePk, "html:colgroup")) cols.addAll(children(group, "html:col"));
+        int position = cols.indexOf(colPk) + 1;
+        ObjectNode out = mapper.createObjectNode();
+        out.put("thisColumn", position);
+        out.put("columnsInTable", cols.size());
+        List<Long> rows = tableRows(tablePk);
+        out.put("rowsInTable", rows.size());
+        ArrayNode sample = out.putArray("rows");
+        ObjectNode firstControl = null;
+        for (int n = 0; n < Math.min(rows.size(), COLUMN_CONTROL_SCAN) && (n < COLUMN_ROWS || firstControl == null); n++) {
+            List<Long> cells = children(rows.get(n), "html:td");
+            ObjectNode label = mapper.createObjectNode();
+            ObjectNode cell = mapper.createObjectNode();
+            if (!cells.isEmpty()) fillCell(label, cells.get(0));
+            if (position >= 1 && position <= cells.size()) fillCell(cell, cells.get(position - 1));
+            ObjectNode entry = n < COLUMN_ROWS ? sample.addObject() : mapper.createObjectNode();
+            entry.put("row", n + 1);
+            putTextOrNull(entry, "label", label);
+            putTextOrNull(entry, "text", cell);
+            if (cell.path("control").isObject()) entry.set("control", cell.path("control")); else entry.putNull("control");
+            if (firstControl == null && cell.path("control").isObject()) firstControl = entry;
+        }
+        if (firstControl != null && firstControl.path("row").asInt() > COLUMN_ROWS) sample.add(firstControl);
+        if (anchorless(sample)) out.set("tablesAround", tablesAround(tablePk));
+        return out;
+    }
+
+    /** True when no sampled row gives a label, a text or a control: the column says nothing about its own meaning. */
+    private static boolean anchorless(ArrayNode sample) {
+        for (JsonNode row : sample) {
+            if (!row.path("label").asText("").isBlank() || !row.path("text").asText("").isBlank() || row.path("control").isObject()) return false;
+        }
+        return true;
+    }
+
+    /**
+     * The table's place among the document's HTML tables and the size and first row of the tables either side of it. A 1x1
+     * table also gets its position in the run of consecutive 1x1 tables and the tables before and after that run.
+     */
+    private ObjectNode tablesAround(long tablePk) throws Exception {
+        loadHtmlTree();
+        int at = htmlTableOrder.indexOf(tablePk);
+        ObjectNode out = mapper.createObjectNode();
+        out.put("tablesInDocument", htmlTableOrder.size());
+        if (at < 0) return out;
+        out.put("tableNumber", at + 1);
+        if (at > 0) out.set("previous", tableSummary(htmlTableOrder.get(at - 1)));
+        if (at + 1 < htmlTableOrder.size()) out.set("next", tableSummary(htmlTableOrder.get(at + 1)));
+        if (isOneByOne(tablePk)) {
+            int start = at;
+            int end = at;
+            while (start > 0 && isOneByOne(htmlTableOrder.get(start - 1))) start--;
+            while (end + 1 < htmlTableOrder.size() && isOneByOne(htmlTableOrder.get(end + 1))) end++;
+            ObjectNode run = out.putObject("runOf1x1Tables");
+            run.put("position", at - start + 1);
+            run.put("length", end - start + 1);
+            if (start > 0) run.set("tableBefore", tableSummary(htmlTableOrder.get(start - 1)));
+            if (end + 1 < htmlTableOrder.size()) run.set("tableAfter", tableSummary(htmlTableOrder.get(end + 1)));
+        }
+        return out;
+    }
+
+    private final Map<Long, Boolean> oneByOne = new HashMap<>();
+
+    private boolean isOneByOne(long tablePk) throws Exception {
+        Boolean known = oneByOne.get(tablePk);
+        if (known == null) {
+            List<Long> rows = tableRows(tablePk);
+            known = rows.size() == 1 && cellsOf(rows.get(0)).size() == 1;
+            oneByOne.put(tablePk, known);
+        }
+        return known;
+    }
+
+    private ObjectNode tableSummary(long tablePk) throws Exception {
+        List<Long> rows = tableRows(tablePk);
+        int columns = 0;
+        for (int n = 0; n < Math.min(rows.size(), 5); n++) columns = Math.max(columns, cellsOf(rows.get(n)).size());
+        ObjectNode out = mapper.createObjectNode();
+        out.put("rows", rows.size());
+        out.put("cols", columns);
+        ArrayNode first = out.putArray("firstRow");
+        if (!rows.isEmpty()) {
+            List<Long> cells = cellsOf(rows.get(0));
+            for (int n = 0; n < Math.min(cells.size(), SECTION_CELLS); n++) first.add(textOf(cells.get(n), SECTION_TEXT));
+        }
+        return out;
+    }
+
+    private List<Long> cellsOf(long rowPk) throws Exception {
+        loadHtmlTree();
+        List<Long> out = new ArrayList<>();
+        for (HtmlNode n : htmlChildren.getOrDefault(rowPk, List.of())) if ("html:td".equals(n.type()) || "html:th".equals(n.type())) out.add(n.pk());
+        return out;
+    }
+
+    private String textOf(long pk, int cap) throws Exception {
+        ObjectNode cell = mapper.createObjectNode();
+        fillCell(cell, pk);
+        return slice(cell.path("text").asText(""), cap);
+    }
+
+    private static final int SECTION_PARTS = 4;
+    private static final int SECTION_CELLS = 6;
+    private static final int SECTION_TEXT = 60;
+    private Map<String, List<Long>> sectionParts;
+
+    /** The HTML elements of the document that carry a section id (the attribute lists several, space separated), by id, in order. */
+    private void loadSections() throws Exception {
+        if (sectionParts != null) return;
+        sectionParts = new HashMap<>();
+        try (PreparedStatement s = db.prepareStatement("""
+                SELECT object_pk, raw_object_json FROM ref_document_object
+                WHERE build_id=? AND document_id=? AND object_type LIKE 'html:%' AND raw_object_json LIKE '%data-section-part-id%'
+                ORDER BY sequence_index, object_pk""")) {
+            s.setString(1, buildId);
+            s.setLong(2, documentId);
             try (ResultSet r = s.executeQuery()) {
                 while (r.next()) {
-                    if ("html:TextNode".equals(r.getString(2)) && r.getString(3) != null && !r.getString(3).trim().isEmpty()) text.add(r.getString(3));
-                    if (control == null) {
-                        try (PreparedStatement k = db.prepareStatement(
-                                "SELECT control_type, control_pk FROM ref_input_control WHERE build_id=? AND object_pk=?")) {
-                            k.setString(1, buildId);
-                            k.setLong(2, r.getLong(1));
-                            try (ResultSet kr = k.executeQuery()) {
-                                if (kr.next()) control = shape(kr.getString(1), kr.getLong(2), false);
-                            }
-                        }
+                    String ids = mapper.readTree(r.getString(2)).path("attributes").path("data-section-part-id").asText("");
+                    for (String id : ids.trim().split("\\s+")) {
+                        if (id.isEmpty()) continue;
+                        List<Long> list = sectionParts.computeIfAbsent(id, k -> new ArrayList<>());
+                        if (!list.contains(r.getLong(1))) list.add(r.getLong(1));
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * A KB section target (a synthetic object with no text of its own): the paragraphs and tables that carry its id, in
+     * document order, and the nearest text before the first of them. Null for an object that is not a section.
+     */
+    ObjectNode htmlSection(String canonicalId) throws Exception {
+        if (canonicalId == null || !canonicalId.startsWith("section::")) return null;
+        loadHtmlTree();
+        loadSections();
+        List<Long> parts = sectionParts.getOrDefault(canonicalId.substring("section::".length()), List.of());
+        ObjectNode out = mapper.createObjectNode();
+        out.put("elements", parts.size());
+        ArrayNode shown = out.putArray("parts");
+        for (long pk : parts) {
+            if (shown.size() >= SECTION_PARTS) break;
+            HtmlNode node = htmlNodes.get(pk);
+            if (node == null) continue;
+            ObjectNode part = mapper.createObjectNode();
+            if ("html:table".equals(node.type())) {
+                part.put("kind", "table");
+                part.setAll(tableSummary(pk));
+            } else {
+                String text = textOf(pk, 200);
+                if (text.isBlank()) continue;
+                part.put("kind", node.type().substring("html:".length()));
+                part.put("text", text);
+            }
+            shown.add(part);
+        }
+        HtmlNode first = parts.isEmpty() ? null : htmlNodes.get(parts.get(0));
+        if (first != null) {
+            List<HtmlNode> siblings = htmlChildren.getOrDefault(first.parent(), List.of());
+            for (int n = siblings.indexOf(first) - 1, steps = 0; n >= 0 && steps < 5; n--, steps++) {
+                String text = textOf(siblings.get(n).pk(), 150);
+                if (text.isBlank()) continue;
+                out.put("textBefore", text);
+                break;
+            }
+        }
+        return out;
+    }
+
+    private static void putTextOrNull(ObjectNode entry, String field, ObjectNode cell) {
+        if (cell.path("text").isTextual()) entry.set(field, cell.path("text")); else entry.putNull(field);
+    }
+
+    /** The rows of a table in order: its head rows, then those of its first body; the table's own rows when it has neither. */
+    private List<Long> tableRows(long tablePk) throws Exception {
+        List<Long> rows = new ArrayList<>();
+        List<Long> heads = children(tablePk, "html:thead");
+        List<Long> bodies = children(tablePk, "html:tbody");
+        if (!heads.isEmpty()) rows.addAll(children(heads.get(0), "html:tr"));
+        if (!bodies.isEmpty()) rows.addAll(children(bodies.get(0), "html:tr"));
+        if (heads.isEmpty() && bodies.isEmpty()) rows.addAll(children(tablePk, "html:tr"));
+        return rows;
+    }
+
+    private record HtmlNode(long pk, long parent, String type, int sequence, String text) { }
+
+    private Map<Long, HtmlNode> htmlNodes;
+    private Map<Long, List<HtmlNode>> htmlChildren;
+    private List<Long> htmlTableOrder;
+    private Map<Long, long[]> htmlControlPk;
+    private Map<Long, String> htmlControlType;
+
+    /** The document's HTML objects and their first controls, read once: the parent column has no index, so per-object queries scan the build. */
+    private void loadHtmlTree() throws Exception {
+        if (htmlNodes != null) return;
+        htmlNodes = new HashMap<>();
+        htmlChildren = new HashMap<>();
+        htmlTableOrder = new ArrayList<>();
+        try (PreparedStatement s = db.prepareStatement("""
+                SELECT object_pk, parent_object_pk, object_type, sequence_index, displayed_text FROM ref_document_object
+                WHERE build_id=? AND document_id=? ORDER BY sequence_index, object_pk""")) {
+            s.setString(1, buildId);
+            s.setLong(2, documentId);
+            try (ResultSet r = s.executeQuery()) {
+                while (r.next()) {
+                    if (r.getString(3) == null || !r.getString(3).startsWith("html:")) continue;
+                    HtmlNode node = new HtmlNode(r.getLong(1), r.getLong(2), r.getString(3), r.getInt(4), r.getString(5));
+                    htmlNodes.put(node.pk(), node);
+                    htmlChildren.computeIfAbsent(node.parent(), k -> new ArrayList<>()).add(node);
+                    if ("html:table".equals(node.type())) htmlTableOrder.add(node.pk());
+                }
+            }
+        }
+        htmlTableOrder.removeIf(this::insideAnotherTable);
+        htmlControlPk = new HashMap<>();
+        htmlControlType = new HashMap<>();
+        try (PreparedStatement s = db.prepareStatement("""
+                SELECT k.object_pk, k.control_type, k.control_pk FROM ref_input_control k
+                JOIN ref_document_object o ON o.build_id=k.build_id AND o.object_pk=k.object_pk
+                WHERE o.build_id=? AND o.document_id=? ORDER BY k.object_pk, k.control_pk""")) {
+            s.setString(1, buildId);
+            s.setLong(2, documentId);
+            try (ResultSet r = s.executeQuery()) {
+                while (r.next()) {
+                    if (htmlControlPk.containsKey(r.getLong(1))) continue;
+                    htmlControlPk.put(r.getLong(1), new long[] {r.getLong(3)});
+                    htmlControlType.put(r.getLong(1), r.getString(2));
+                }
+            }
+        }
+    }
+
+    private boolean insideAnotherTable(long tablePk) {
+        HtmlNode up = htmlNodes.get(htmlNodes.get(tablePk).parent());
+        while (up != null) {
+            if ("html:table".equals(up.type())) return true;
+            up = htmlNodes.get(up.parent());
+        }
+        return false;
+    }
+
+    private List<Long> children(long parentPk, String type) throws Exception {
+        loadHtmlTree();
+        List<Long> out = new ArrayList<>();
+        for (HtmlNode n : htmlChildren.getOrDefault(parentPk, List.of())) if (type.equals(n.type())) out.add(n.pk());
+        return out;
+    }
+
+    private void fillCell(ObjectNode cell, long tdPk) throws Exception {
+        loadHtmlTree();
+        List<HtmlNode> below = new ArrayList<>();
+        java.util.ArrayDeque<Long> pending = new java.util.ArrayDeque<>();
+        pending.add(tdPk);
+        while (!pending.isEmpty()) {
+            long pk = pending.poll();
+            HtmlNode self = htmlNodes.get(pk);
+            if (self != null) below.add(self);
+            for (HtmlNode child : htmlChildren.getOrDefault(pk, List.of())) pending.add(child.pk());
+        }
+        below.sort(java.util.Comparator.comparingInt(HtmlNode::sequence).thenComparingLong(HtmlNode::pk));
+        List<String> text = new ArrayList<>();
+        ObjectNode control = null;
+        for (HtmlNode n : below) {
+            if ("html:TextNode".equals(n.type()) && n.text() != null && !n.text().trim().isEmpty()) text.add(n.text());
+            if (control == null && htmlControlPk.containsKey(n.pk())) control = shape(htmlControlType.get(n.pk()), htmlControlPk.get(n.pk())[0], false);
         }
         cell.put("text", slice(norm(String.join(" ", text)), 300));
         if (control == null) cell.putNull("control"); else cell.set("control", control);

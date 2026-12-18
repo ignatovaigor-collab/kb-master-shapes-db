@@ -180,6 +180,235 @@ class PacketBuilderTest {
         assertTrue(external.path("kbSourceForm").isNull());
     }
 
+    @Test
+    void aKbColumnIsDescribedByItsPositionAndTheCellsOfItsColumn() throws Exception {
+        sql(html(50, "T50", null, "html:table", 0, null), html(51, "G51", 50, "html:colgroup", 0, null),
+                html(52, "COL1", 51, "html:col", 0, null), html(53, "COL2", 51, "html:col", 1, null),
+                html(54, "B54", 50, "html:tbody", 1, null), html(55, "R55", 54, "html:tr", 0, null), html(56, "R56", 54, "html:tr", 1, null),
+                html(57, "D57", 55, "html:td", 0, null), html(58, "D58", 55, "html:td", 1, null),
+                html(59, "D59", 56, "html:td", 0, null), html(60, "D60", 56, "html:td", 1, null),
+                html(61, "X61", 57, "html:TextNode", 0, "Question"), html(62, "X62", 58, "html:TextNode", 0, "Answer"),
+                html(63, "X63", 59, "html:TextNode", 0, "Partner"), html(64, "X64", 60, "html:TextNode", 0, "Yes"));
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", "COL2").putObject("alignmentEvidence").put("sourceObjectType", "html:col");
+
+        JsonNode location = firstPacket(run).path("items").get(0).path("locationParameters").get(0);
+
+        assertTrue(location.path("kbAt").isNull());
+        JsonNode column = location.path("kbHtmlColumn");
+        assertEquals(2, column.path("thisColumn").asInt());
+        assertEquals(2, column.path("columnsInTable").asInt());
+        assertEquals(2, column.path("rowsInTable").asInt());
+        assertEquals("{\"row\":1,\"label\":\"Question\",\"text\":\"Answer\",\"control\":null}", column.path("rows").get(0).toString());
+        assertEquals("Yes", column.path("rows").get(1).path("text").asText());
+        assertTrue(column.path("tablesAround").isMissingNode(), "a column with text needs no neighbouring tables");
+    }
+
+    @Test
+    void aColumnIsFoundAcrossColgroupsInATableWithAHeadAndTheFirstControlBeyondTheSampleIsAdded() throws Exception {
+        List<String> inserts = new java.util.ArrayList<>(List.of(
+                html(70, "T70", null, "html:table", 0, null), html(71, "G71", 70, "html:colgroup", 0, null),
+                html(74, "G74", 70, "html:colgroup", 1, null), html(72, "K72", 71, "html:col", 0, null),
+                html(73, "K73", 71, "html:col", 1, null), html(75, "K75", 74, "html:col", 0, null),
+                html(76, "H76", 70, "html:thead", 0, null), html(81, "B81", 70, "html:tbody", 1, null)));
+        int[][] rows = {{77, 76, 3}, {82, 81, 3}, {86, 81, 2}, {89, 81, 3}, {93, 81, 3}};
+        String[][] texts = {{"H1", "H2", "H3"}, {"a1", "a2", "a3"}, {"b1", "b2"}, {"c1", "c2", "c3"}, {"d1", "d2", "d3"}};
+        int pk = 200;
+        for (int r = 0; r < rows.length; r++) {
+            inserts.add(html(rows[r][0], "R" + rows[r][0], rows[r][1], "html:tr", r == 0 ? 0 : r - 1, null));
+            for (int c = 0; c < rows[r][2]; c++) {
+                int td = rows[r][0] + 1 + c;
+                inserts.add(html(td, "E" + td, rows[r][0], "html:td", c, null));
+                if (c < texts[r].length) inserts.add(html(pk++, "X" + pk, td, "html:TextNode", 0, texts[r][c]));
+            }
+        }
+        inserts.add("INSERT INTO ref_input_control VALUES (900, 'b1', 96, 'text')");
+        sql(inserts.toArray(new String[0]));
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", "K75").putObject("alignmentEvidence").put("sourceObjectType", "html:col");
+
+        JsonNode column = firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlColumn");
+
+        assertEquals(3, column.path("thisColumn").asInt());
+        assertEquals(3, column.path("columnsInTable").asInt(), "the columns of both colgroups count");
+        assertEquals(5, column.path("rowsInTable").asInt(), "the head row counts");
+        JsonNode sample = column.path("rows");
+        assertEquals(4, sample.size());
+        assertEquals("H3", sample.get(0).path("text").asText());
+        assertEquals("a3", sample.get(1).path("text").asText());
+        assertTrue(sample.get(2).path("text").isNull(), "the row has no cell in this column");
+        assertEquals(5, sample.get(3).path("row").asInt());
+        assertTrue(sample.get(3).path("control").isObject());
+    }
+
+    @Test
+    void aTableWithNoBodyElementHasItsRowsReadFromTheTable() throws Exception {
+        sql(html(50, "T50", null, "html:table", 0, null), html(51, "G51", 50, "html:colgroup", 0, null),
+                html(52, "COL1", 51, "html:col", 0, null), html(55, "R55", 50, "html:tr", 0, null), html(57, "D57", 55, "html:td", 0, null),
+                html(61, "X61", 57, "html:TextNode", 0, "Only"));
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", "COL1").putObject("alignmentEvidence").put("sourceObjectType", "html:col");
+
+        JsonNode column = firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlColumn");
+
+        assertEquals(1, column.path("rowsInTable").asInt());
+        assertEquals("Only", column.path("rows").get(0).path("text").asText());
+    }
+
+    @Test
+    void aBlankColumnAlsoGetsTheTablesBeforeAndAfterItsTableAndAColumnWithTextDoesNot() throws Exception {
+        sql(html(300, "T300", null, "html:table", 300, null), html(301, "R301", 300, "html:tr", 0, null),
+                html(302, "D302", 301, "html:td", 0, null), html(303, "D303", 301, "html:td", 1, null),
+                html(304, "X304", 302, "html:TextNode", 0, "Finding"), html(305, "X305", 303, "html:TextNode", 0, "Amount"),
+                html(310, "T310", null, "html:table", 310, null), html(311, "G311", 310, "html:colgroup", 0, null),
+                html(312, "COLB", 311, "html:col", 0, null), html(313, "R313", 310, "html:tr", 1, null), html(314, "D314", 313, "html:td", 0, null),
+                html(320, "T320", null, "html:table", 320, null), html(321, "R321", 320, "html:tr", 0, null),
+                html(322, "D322", 321, "html:td", 0, null), html(323, "X323", 322, "html:TextNode", 0, "Summary"));
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", "COLB").putObject("alignmentEvidence").put("sourceObjectType", "html:col");
+
+        JsonNode around = firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlColumn").path("tablesAround");
+
+        assertEquals(2, around.path("tableNumber").asInt());
+        assertEquals(3, around.path("tablesInDocument").asInt());
+        assertEquals("{\"rows\":1,\"cols\":2,\"firstRow\":[\"Finding\",\"Amount\"]}", around.path("previous").toString());
+        assertEquals("{\"rows\":1,\"cols\":1,\"firstRow\":[\"Summary\"]}", around.path("next").toString());
+    }
+
+    private JsonNode aroundColumn(String columnId) throws Exception {
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", columnId).putObject("alignmentEvidence").put("sourceObjectType", "html:col");
+        return firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlColumn").path("tablesAround");
+    }
+
+    @Test
+    void theFirstAndLastBlankTablesHaveOnlyOneNeighbourAndANestedTableIsNotCounted() throws Exception {
+        sql(html(500, "T500", null, "html:table", 500, null), html(501, "G501", 500, "html:colgroup", 0, null),
+                html(502, "COLF", 501, "html:col", 0, null), html(503, "R503", 500, "html:tr", 0, null), html(504, "D504", 503, "html:td", 0, null),
+                html(510, "T510", null, "html:table", 510, null), html(511, "R511", 510, "html:tr", 0, null),
+                html(512, "D512", 511, "html:td", 0, null), html(513, "X513", 512, "html:TextNode", 0, "Middle"),
+                html(514, "T514", 512, "html:table", 514, null), html(515, "R515", 514, "html:tr", 0, null), html(516, "D516", 515, "html:td", 0, null),
+                html(520, "T520", null, "html:table", 520, null), html(521, "G521", 520, "html:colgroup", 0, null),
+                html(522, "COLL", 521, "html:col", 0, null), html(523, "R523", 520, "html:tr", 0, null), html(524, "D524", 523, "html:td", 0, null));
+
+        JsonNode first = aroundColumn("COLF");
+        JsonNode last = aroundColumn("COLL");
+
+        assertEquals(3, first.path("tablesInDocument").asInt(), "the table inside a cell is not a table of the document");
+        assertEquals(1, first.path("tableNumber").asInt());
+        assertTrue(first.path("previous").isMissingNode());
+        assertEquals("[\"Middle\"]", first.path("next").path("firstRow").toString());
+        assertEquals(3, last.path("tableNumber").asInt());
+        assertTrue(last.path("next").isMissingNode());
+        assertEquals("[\"Middle\"]", last.path("previous").path("firstRow").toString());
+    }
+
+    @Test
+    void theCellOfA1x1TableIsPlacedInTheRunOfConsecutive1x1TablesAndAnOrdinaryRowGetsNoSuchView() throws Exception {
+        sql(html(600, "T600", null, "html:table", 600, null), html(601, "R601", 600, "html:tr", 0, null),
+                html(602, "D602", 601, "html:td", 0, null), html(603, "D603", 601, "html:td", 1, null),
+                html(604, "X604", 602, "html:TextNode", 0, "Findings"), html(605, "X605", 603, "html:TextNode", 0, "Amount"),
+                html(610, "T610", null, "html:table", 610, null), html(611, "R611", 610, "html:tr", 0, null), html(612, "D612", 611, "html:td", 0, null),
+                html(620, "T620", null, "html:table", 620, null), html(621, "R621", 620, "html:tr", 0, null), html(622, "TDSRC", 621, "html:td", 0, null),
+                html(630, "T630", null, "html:table", 630, null), html(631, "R631", 630, "html:tr", 0, null), html(632, "D632", 631, "html:td", 0, null),
+                html(640, "T640", null, "html:table", 640, null), html(641, "R641", 640, "html:tr", 0, null),
+                html(642, "D642", 641, "html:td", 0, null), html(643, "X643", 642, "html:TextNode", 0, "End"), html(644, "D644", 641, "html:td", 1, null));
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", "TDSRC").putObject("alignmentEvidence").put("sourceObjectType", "html:td");
+
+        JsonNode around = firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlRow").path("tablesAround");
+
+        JsonNode inRun = around.path("runOf1x1Tables");
+        assertEquals(3, around.path("tableNumber").asInt());
+        assertEquals(2, inRun.path("position").asInt());
+        assertEquals(3, inRun.path("length").asInt());
+        assertEquals("[\"Findings\",\"Amount\"]", inRun.path("tableBefore").path("firstRow").toString());
+        assertEquals("[\"End\",\"\"]", inRun.path("tableAfter").path("firstRow").toString());
+
+        parameter.put("sourceObjectId", "D603");
+        JsonNode ordinary = firstPacket(run).path("items").get(0).path("locationParameters").get(0).path("kbHtmlRow");
+        assertTrue(ordinary.path("tablesAround").isMissingNode(), "a table with two cells is not a 1x1 table");
+    }
+
+    private JsonNode sectionView(String sourceId) throws Exception {
+        ObjectNode run = (ObjectNode) run().json();
+        ObjectNode parameter = (ObjectNode) run.path("placements").get(0).path("parameters").get(0);
+        parameter.put("sourceObjectId", sourceId).putObject("alignmentEvidence").put("sourceObjectType", "section");
+        JsonNode location = firstPacket(run).path("items").get(0).path("locationParameters").get(0);
+        assertTrue(location.path("kbAt").isNull());
+        assertEquals("section", location.path("kbSourceKind").asText());
+        return location.path("kbHtmlSection");
+    }
+
+    private static String sectionRow(int pk, String id, Integer parent, String type, int sequence, String text, String raw) {
+        return "INSERT INTO ref_document_object (object_pk, build_id, document_id, canonical_id, parent_object_pk, object_type, source_layer,"
+                + " sequence_index, displayed_text, raw_object_json) VALUES (" + pk + ", 'b1', 5, '" + id + "', " + parent + ", '" + type
+                + "', 'HTML', " + sequence + ", " + (text == null ? "NULL" : "'" + text + "'") + ", " + (raw == null ? "NULL" : "'" + raw + "'") + ")";
+    }
+
+    @Test
+    void aSectionTargetIsDescribedByTheParagraphsAndTablesThatCarryItsIdAndTheTextBeforeThem() throws Exception {
+        String carries = "{\"attributes\":{\"data-section-part-id\":\"outer abc\"}}";
+        String other = "{\"attributes\":{\"data-section-part-id\":\"other\"}}";
+        sql("ALTER TABLE ref_document_object ADD COLUMN raw_object_json TEXT",
+                sectionRow(400, "section::abc", null, "section", 400, null, null),
+                sectionRow(410, "D410", null, "html:div", 410, null, null),
+                sectionRow(411, "P411", 410, "html:p", 411, null, other), sectionRow(412, "X412", 411, "html:TextNode", 412, "Heading", null),
+                sectionRow(413, "P413", 410, "html:p", 413, null, carries), sectionRow(414, "X414", 413, "html:TextNode", 414, "Rationale text", null),
+                sectionRow(415, "T415", 410, "html:table", 415, null, carries), sectionRow(416, "R416", 415, "html:tr", 416, null, null),
+                sectionRow(417, "D417", 416, "html:td", 417, null, null), sectionRow(418, "X418", 417, "html:TextNode", 418, "Reason", null),
+                sectionRow(419, "N419", 410, "html:DataNode", 419, null, "{\"attributes\":{\"#data\":\"data-section-part-id abc\"}}"),
+                sectionRow(420, "P420", 410, "html:p", 420, null, carries));
+
+        JsonNode section = sectionView("section::abc");
+
+        assertEquals(3, section.path("elements").asInt(), "a data node that merely mentions the id is not a part, a blank element is");
+        assertEquals(2, section.path("parts").size(), "the blank element is not shown");
+        assertEquals("{\"kind\":\"p\",\"text\":\"Rationale text\"}", section.path("parts").get(0).toString());
+        assertEquals("{\"kind\":\"table\",\"rows\":1,\"cols\":1,\"firstRow\":[\"Reason\"]}", section.path("parts").get(1).toString());
+        assertEquals("Heading", section.path("textBefore").asText());
+    }
+
+    @Test
+    void aSectionShowsAtMostFourParts() throws Exception {
+        String carries = "{\"attributes\":{\"data-section-part-id\":\"abc\"}}";
+        List<String> inserts = new java.util.ArrayList<>(List.of("ALTER TABLE ref_document_object ADD COLUMN raw_object_json TEXT",
+                sectionRow(410, "D410", null, "html:div", 410, null, null)));
+        for (int n = 0; n < 6; n++) {
+            inserts.add(sectionRow(420 + 2 * n, "P" + n, 410, "html:p", 420 + 2 * n, null, carries));
+            inserts.add(sectionRow(421 + 2 * n, "X" + n, 420 + 2 * n, "html:TextNode", 421 + 2 * n, "Part " + n, null));
+        }
+        sql(inserts.toArray(new String[0]));
+
+        JsonNode section = sectionView("section::abc");
+
+        assertEquals(6, section.path("elements").asInt());
+        assertEquals(4, section.path("parts").size());
+        assertEquals("Part 3", section.path("parts").get(3).path("text").asText());
+    }
+
+    @Test
+    void aSectionWithNoElementInTheKbDocumentIsSaidToBeEmpty() throws Exception {
+        sql("ALTER TABLE ref_document_object ADD COLUMN raw_object_json TEXT");
+
+        JsonNode section = sectionView("section::none");
+
+        assertEquals(0, section.path("elements").asInt());
+        assertEquals(0, section.path("parts").size());
+        assertTrue(section.path("textBefore").isMissingNode());
+    }
+
+    private static String html(int pk, String id, Integer parent, String type, int sequence, String text) {
+        return "INSERT INTO ref_document_object VALUES (" + pk + ", 'b1', 5, NULL, '" + id + "', " + parent + ", '" + type + "', 'HTML', "
+                + sequence + ", NULL, NULL, NULL, " + (text == null ? "NULL" : "'" + text + "'") + ", NULL)";
+    }
+
     private void sql(String... statements) throws Exception {
         try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("kc_reference.db")); Statement s = c.createStatement()) {
             for (String statement : statements) s.executeUpdate(statement);

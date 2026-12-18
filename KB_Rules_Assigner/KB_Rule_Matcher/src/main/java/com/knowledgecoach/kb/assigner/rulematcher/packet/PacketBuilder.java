@@ -229,14 +229,16 @@ public final class PacketBuilder implements PacketSource {
         return packet;
     }
 
-    /** A KB row shown for several parameters of one item is written once; the others say which parameter shows the same row. */
+    /** A KB row or column view shown for several parameters of one item is written once; the others say which parameter shows it. */
     static ObjectNode shareRepeatedRows(ObjectNode item) {
-        Map<JsonNode, String> shownBy = new java.util.HashMap<>();
-        for (JsonNode l : item.path("locationParameters")) {
-            JsonNode row = l.path("kbHtmlRow");
-            if (!row.isObject() || row.has("sameAs")) continue;
-            String first = shownBy.putIfAbsent(row, l.path("key").asText());
-            if (first != null) ((ObjectNode) l).putObject("kbHtmlRow").put("sameAs", first);
+        for (String field : new String[] {"kbHtmlRow", "kbHtmlColumn", "kbHtmlSection"}) {
+            Map<JsonNode, String> shownBy = new java.util.HashMap<>();
+            for (JsonNode l : item.path("locationParameters")) {
+                JsonNode view = l.path(field);
+                if (!view.isObject() || view.has("sameAs")) continue;
+                String first = shownBy.putIfAbsent(view, l.path("key").asText());
+                if (first != null) ((ObjectNode) l).putObject(field).put("sameAs", first);
+            }
         }
         return item;
     }
@@ -256,6 +258,10 @@ public final class PacketBuilder implements PacketSource {
         if (htmlOnly && sourceId != null) {
             ObjectNode row = source.htmlRow(sourceId);
             if (row != null) loc.set("kbHtmlRow", row);
+            ObjectNode column = source.htmlColumn(sourceId);
+            if (column != null) loc.set("kbHtmlColumn", column);
+            ObjectNode section = source.htmlSection(sourceId);
+            if (section != null) loc.set("kbHtmlSection", section);
         }
     }
 
