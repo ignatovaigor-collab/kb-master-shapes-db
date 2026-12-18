@@ -27,7 +27,8 @@ class CoverageTest {
                 + "{\"T\":2,\"R\":9,\"C\":9,\"kind\":\"TEXT\",\"applied\":true,\"flags\":[]},"        // its table
                 + "{\"T\":1,\"R\":5,\"C\":2,\"kind\":\"SELECT\",\"confidence\":\"MEDIUM\",\"applied\":false,\"flags\":[]},"
                 + "{\"T\":1,\"R\":4,\"C\":2,\"kind\":\"TEXT\",\"applied\":false,\"flags\":[\"CELL_HAS_TEXT\"]},"
-                + "{\"T\":1,\"R\":1,\"C\":2,\"kind\":\"TEXT\",\"confidence\":\"HIGH\",\"applied\":true,\"flags\":[]}]}");
+                + "{\"T\":1,\"R\":1,\"C\":2,\"kind\":\"TEXT\",\"confidence\":\"HIGH\",\"applied\":true,\"flags\":[]},"
+                + "{\"T\":3,\"R\":1,\"C\":1,\"kind\":\"TEXT\",\"applied\":true,\"flags\":[]}]}");   // a table no applied rule touches
 
         ArrayNode out = Coverage.inputCellsWithoutRule(MAPPER, items, markup);
 

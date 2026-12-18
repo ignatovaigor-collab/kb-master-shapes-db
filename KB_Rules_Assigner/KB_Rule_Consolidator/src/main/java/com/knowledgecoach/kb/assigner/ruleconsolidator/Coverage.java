@@ -11,7 +11,7 @@ import java.util.TreeMap;
 /**
  * Purpose: lists markup input cells that no applied rule touches, so a gap such as a missing diagnostic shows.
  * Place: stage 3, after the markup merge; advisory, it never changes what is applied.
- * Contract: covered by an applied placement on the cell, its row, column or table; flagged entries are ignored.
+ * Contract: covered by an applied placement on the cell, row, column or table; only touched tables are listed.
  * Verification: CoverageTest.
  */
 final class Coverage {
@@ -20,18 +20,21 @@ final class Coverage {
 
     static ArrayNode inputCellsWithoutRule(ObjectMapper mapper, ArrayNode items, JsonNode markup) {
         Set<String> covered = new HashSet<>();
+        Set<Integer> touchedTables = new HashSet<>();
         for (JsonNode item : items) {
             if (!item.path("applied").asBoolean()) continue;
             for (JsonNode p : item.path("placements")) {
                 String row = p.path("R").isInt() ? String.valueOf(p.path("R").asInt()) : "*";
                 String cell = p.path("C").isInt() ? String.valueOf(p.path("C").asInt()) : "*";
                 covered.add(p.path("T").asInt() + "." + row + "." + cell);
+                touchedTables.add(p.path("T").asInt());
             }
         }
         TreeMap<String, ObjectNode> out = new TreeMap<>();
         for (JsonNode c : markup.path("controls")) {
             if (c.path("flags").size() > 0) continue;
             int t = c.path("T").asInt(), r = c.path("R").asInt(), col = c.path("C").asInt();
+            if (!touchedTables.contains(t)) continue;
             if (covered.contains(t + "." + r + "." + col) || covered.contains(t + "." + r + ".*") || covered.contains(t + ".*." + col)
                     || covered.contains(t + ".*.*")) continue;
             ObjectNode o = mapper.createObjectNode();

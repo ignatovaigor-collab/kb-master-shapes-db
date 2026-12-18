@@ -169,7 +169,7 @@ export function renderReview(app, el) {
   fill();
 }
 
-/** Input cells the markup pass found that no applied rule touches: a gap to look at, for example a missing unanswered-question rule. */
+/** Input cells the markup pass found that no applied rule touches, in tables an applied rule touches: a gap to look at, for example a missing unanswered-question rule. */
 function coveragePanel(result) {
   const list = result.inputCellsWithoutRule ?? [];
   if (!result.markup || !list.length) return null;

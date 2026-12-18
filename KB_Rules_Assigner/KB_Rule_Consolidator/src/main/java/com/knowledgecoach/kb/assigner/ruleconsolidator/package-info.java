@@ -6,7 +6,7 @@
  * {@link com.knowledgecoach.kb.assigner.ruleconsolidator.DecisionReader}: pass 1 is applied when usable (as the Studio
  * exported it), pass 2 only at HIGH confidence, and a placement that repeats another applied one (same rule, cells and input
  * values; the higher confidence stays) is not applied twice. An applied LOW item gets the flag LOW_CONFIDENCE, and
- * {@code Coverage} lists the markup input cells that no applied placement touches.
+ * {@code Coverage} lists markup input cells no applied placement touches, in tables an applied one touches.
  * {@link com.knowledgecoach.kb.assigner.ruleconsolidator.RuleNameMapping} holds, by rule id, the rules to flag or skip
  * where the rule catalog and the KB name rules differently. {@link com.knowledgecoach.kb.assigner.ruleconsolidator.CmsExporter}
  * is the Studio's KcCmsExportService and KcCmsRuleBuilder on a consolidated result.
