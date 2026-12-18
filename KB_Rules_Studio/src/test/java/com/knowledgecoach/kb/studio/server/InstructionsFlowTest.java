@@ -88,7 +88,7 @@ class InstructionsFlowTest {
         assertEquals(201, post("/api/v1/instructions/prompts/MARKUP/versions", edit("A shorter markup prompt.", false)).statusCode());
         assertEquals("PLACEMENT", prompts.get(0).path("key").asText());
         assertEquals("Judge (LLM pass 1)", prompts.get(0).path("usedBy").asText());
-        assertEquals("kz-4", prompts.get(0).path("builtInVersion").asText());
+        assertEquals("kz-6", prompts.get(0).path("builtInVersion").asText());
         assertEquals(1, prompts.get(0).path("activeVersionNo").asInt());
         JsonNode cards = json(get("/api/v1/instructions/cards"), 200).path("items");
         assertEquals(List_of("R1", "R2"), List_of(cards.get(0).path("key").asText(), cards.get(1).path("key").asText()));
@@ -103,7 +103,7 @@ class InstructionsFlowTest {
         assertEquals(404, get("/api/v1/instructions/other/R1").statusCode());
 
         JsonNode builtIn = json(get("/api/v1/instructions/prompts/PLACEMENT/built-in"), 200);
-        assertEquals("kz-4", builtIn.path("version").asText());
+        assertEquals("kz-6", builtIn.path("version").asText());
         assertEquals(InstructionSnapshotTest.PLACEMENT, builtIn.path("text").asText());
         assertTrue(json(get("/api/v1/instructions/prompts/PLACEMENT"), 200).path("activeIsBuiltIn").asBoolean(), "the import copies the built-in text");
         assertEquals(404, get("/api/v1/instructions/prompts/NOPE/built-in").statusCode());
