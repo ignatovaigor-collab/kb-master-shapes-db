@@ -77,6 +77,31 @@ class RunPurgerTest {
     }
 
     @Test
+    void aPurgeWaitsForAnotherWriterInsteadOfFailingOnAStaleSnapshot() throws Exception {
+        java.util.concurrent.CountDownLatch locked = new java.util.concurrent.CountDownLatch(1);
+        Thread writer = new Thread(() -> {
+            try (Connection c = database.connect(); Statement s = c.createStatement()) {
+                s.execute("BEGIN IMMEDIATE");
+                s.execute("INSERT INTO run_inheritance(inheritance_run_id, reference_build_id, status, configuration_json, started_at)"
+                        + " VALUES('other-writer','b1','DONE','{}','2026-12-01')");
+                locked.countDown();
+                Thread.sleep(700);
+                s.execute("COMMIT");
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        writer.start();
+        locked.await();
+
+        RunPurger.Result result = RunPurger.purge(database, null, "studio-t1-X-1-", false, false);
+        writer.join();
+
+        assertEquals(2, result.runs());
+        assertEquals(1, count("SELECT COUNT(*) FROM run_inheritance WHERE inheritance_run_id = 'other-writer'"));
+    }
+
+    @Test
     void aRunIsRemovedWithItsJobsDecisionsAndStoredRulesAndNothingElse() throws Exception {
         RunPurger.Result result = RunPurger.purge(database, "studio-t1-X-1-20261201", null, false, false);
 

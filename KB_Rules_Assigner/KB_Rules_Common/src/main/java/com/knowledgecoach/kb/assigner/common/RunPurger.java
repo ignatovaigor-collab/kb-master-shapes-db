@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Purpose: deletes whole runs from the run database: run rows, model jobs, stored source rules, controls, references.
  * Place: used by the purge-runs command so a rerun or a clean-up leaves no earlier data behind.
- * Contract: selects runs by exact id or id prefix, never blank; one transaction, checked for foreign key errors first.
+ * Contract: selects runs by exact id or id prefix, never blank; one BEGIN IMMEDIATE transaction, keys checked first.
  * Verification: RunPurgerTest.
  */
 public final class RunPurger {
@@ -29,16 +29,22 @@ public final class RunPurger {
         if (text.isBlank()) throw new IllegalArgumentException("The run id or prefix must not be blank");
         Result result;
         try (Connection c = database.connect()) {
-            c.setAutoCommit(false);
-            try {
-                result = purgeIn(c, byId, text, dryRun);
-                if (dryRun) c.rollback(); else c.commit();
-            } catch (SQLException | RuntimeException e) {
-                c.rollback();
-                throw e;
+            // A deferred transaction that reads first fails at once with SQLITE_BUSY when another run wrote meanwhile; BEGIN IMMEDIATE waits.
+            try (Statement s = c.createStatement()) {
+                s.execute("BEGIN IMMEDIATE");
+                try {
+                    result = purgeIn(c, byId, text, dryRun);
+                    s.execute(dryRun ? "ROLLBACK" : "COMMIT");
+                } catch (SQLException | RuntimeException e) {
+                    try {
+                        s.execute("ROLLBACK");
+                    } catch (SQLException ignored) {
+                        // The original error is the one to report.
+                    }
+                    throw e;
+                }
             }
             if (vacuum && !dryRun) {
-                c.setAutoCommit(true);
                 try (Statement s = c.createStatement()) {
                     s.execute("PRAGMA wal_checkpoint(TRUNCATE)");
                     s.execute("VACUUM");
