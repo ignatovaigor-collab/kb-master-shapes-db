@@ -47,6 +47,7 @@ export const api = {
   prepareTitle: id => request(`/titles/${e(id)}/prepare`, "POST"),
   removeTitle: (id, confirm) => request(`/titles/${e(id)}`, "DELETE", { confirm }),
   targets: id => request(`/titles/${e(id)}/targets`).then(d => d.targets),
+  resultsSummary: (id, mode = "dynamic") => request(`/titles/${e(id)}/results-summary` + q(mode)),
   target: (title, code) => request(target(title, code)),
   rankParents: (title, code, body) => request(target(title, code) + "/rank-parents", "POST", body),
   rankAll: (title, body) => request(`/titles/${e(title)}/rank-all`, "POST", body),

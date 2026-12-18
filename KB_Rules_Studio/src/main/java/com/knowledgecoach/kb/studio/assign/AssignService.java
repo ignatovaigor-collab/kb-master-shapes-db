@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
- * Purpose: drives the assignment of one prepared document: rank parents, confirm one, assign, read results, export.
+ * Purpose: drives the assignment of a prepared document, parents to export, and sums up a title's results.
  * Place: runs the assigner jar's commands as jobs and reads their files; it holds no rules logic of its own.
  * Contract: one action at a time per document; assigning needs a CONFIRMED parent and a configured Azure model.
  * Verification: AssignFlowTest.
@@ -688,6 +688,118 @@ public final class AssignService {
             return withAgreement(titleId, code, target, runId, file, result, dynamic);
         }
         return result;
+    }
+
+    private static final List<String> SUMMARY_COUNTS = List.of("items", "applied", "notApplied", "unsure", "rejected", "duplicates", "otherNotApplied",
+            "lowApplied", "differ", "markupApplied", "markupForReview", "suggestions", "inputCellsWithoutRule", "seconds", "promptTokens", "completionTokens");
+
+    /**
+     * One row per document of the title that has a result, from the summary of its consolidated file, its model time and its
+     * model tokens, and the totals; the other documents are listed in {@code waiting}. Reads files and the run database
+     * (read-only): no model call and no change to any document.
+     */
+    public ObjectNode resultsSummary(String titleId, boolean dynamic) throws SQLException, IOException {
+        if (!Names.safe(titleId) || store.title(titleId) == null) throw new NoSuchElementException("Unknown title " + titleId);
+        ArrayNode documents = mapper.createArrayNode();
+        ArrayNode waiting = mapper.createArrayNode();
+        Map<String, Long> totals = new java.util.LinkedHashMap<>();
+        for (JsonNode t : store.targets(titleId)) {
+            String code = t.path("code").asText();
+            String runId = runIdOf((ObjectNode) t, dynamic);
+            boolean assigned = dynamic ? "ASSIGNED".equals(t.path("dynamic").path("state").asText()) : "ASSIGNED".equals(t.path("stage").asText());
+            Path file = assigned && runId != null ? consolidatedFile(base(titleId, code, dynamic), code, runId) : null;
+            JsonNode summary = null;
+            if (file != null && Files.isRegularFile(file)) {
+                try {
+                    summary = summaryOf(file);
+                } catch (IOException e) {
+                    summary = null;
+                }
+            }
+            if (summary == null || !summary.isObject()) {
+                String state = dynamic && t.path("dynamic").hasNonNull("state") ? t.path("dynamic").path("state").asText() : t.path("stage").asText();
+                waiting.addObject().put("code", code).put("stage", assigned ? "result not readable" : state);
+                continue;
+            }
+            ObjectNode row = summaryRow(summary);
+            String finished = (dynamic ? t.path("dynamic") : t).path("updatedAt").asText(null);
+            row.put("code", code);
+            row.put("parentForm", t.path("parentForm").asText(null));
+            row.put("runId", runId);
+            row.put("finishedAt", finished);
+            ObjectNode progress = RunProgress.read(config.runDb(), runId, mapper);
+            Long seconds = RunProgress.elapsedSeconds(progress.path("passes"));
+            if (seconds == null) row.putNull("seconds"); else row.put("seconds", seconds);
+            long in = 0;
+            long out = 0;
+            for (JsonNode pass : progress.path("passes")) {
+                in += pass.path("promptTokens").asLong();
+                out += pass.path("completionTokens").asLong();
+            }
+            // No pass in the run database (gone, locked or unreadable) is no data, not zero tokens.
+            if (progress.path("passes").isEmpty()) {
+                row.putNull("promptTokens");
+                row.putNull("completionTokens");
+            } else {
+                row.put("promptTokens", in);
+                row.put("completionTokens", out);
+            }
+            documents.add(row);
+            for (String key : SUMMARY_COUNTS) if (row.path(key).isNumber()) totals.merge(key, row.path(key).asLong(), Long::sum);
+        }
+        ObjectNode result = mapper.createObjectNode();
+        result.set("documents", documents);
+        result.set("waiting", waiting);
+        ObjectNode sum = result.putObject("totals");
+        totals.forEach(sum::put);
+        return result;
+    }
+
+    /** The "summary" object of a consolidated file, read without building the (large) item list; null when there is none. */
+    private JsonNode summaryOf(Path file) throws IOException {
+        try (com.fasterxml.jackson.core.JsonParser p = mapper.getFactory().createParser(file.toFile())) {
+            if (p.nextToken() != com.fasterxml.jackson.core.JsonToken.START_OBJECT) return null;
+            while (p.nextToken() == com.fasterxml.jackson.core.JsonToken.FIELD_NAME) {
+                String name = p.currentName();
+                p.nextToken();
+                if ("summary".equals(name)) return mapper.readTree(p);
+                p.skipChildren();
+            }
+        }
+        return null;
+    }
+
+    /** The counts of one result summary; the engine comparison is null for a result from before it existed. */
+    private ObjectNode summaryRow(JsonNode s) {
+        ObjectNode row = mapper.createObjectNode();
+        int items = s.path("items").asInt();
+        int applied = s.path("applied").asInt();
+        int unsure = 0;
+        int rejected = 0;
+        int duplicates = 0;
+        var reasons = s.path("notApplied").fields();
+        while (reasons.hasNext()) {
+            var reason = reasons.next();
+            if (reason.getKey().endsWith(":UNCERTAIN")) unsure += reason.getValue().asInt();
+            else if (reason.getKey().endsWith(":REJECT")) rejected += reason.getValue().asInt();
+            else if (reason.getKey().endsWith(":DUPLICATE_PLACEMENT")) duplicates += reason.getValue().asInt();
+        }
+        row.put("items", items);
+        row.put("applied", applied);
+        row.put("notApplied", items - applied);
+        row.put("unsure", unsure);
+        row.put("rejected", rejected);
+        row.put("duplicates", duplicates);
+        row.put("otherNotApplied", items - applied - unsure - rejected - duplicates);
+        row.put("lowApplied", s.path("lowConfidenceApplied").asInt());
+        if (s.path("byAgreement").isObject()) row.put("differ", s.path("byAgreement").path("DISAGREE").asInt());
+        else row.putNull("differ");
+        row.put("markupApplied", s.path("markupControlsApplied").asInt());
+        row.put("markupForReview", s.path("markupControlsForReview").asInt());
+        JsonNode suggestions = s.path("suggestions");
+        row.put("suggestions", suggestions.isNumber() ? suggestions.asInt() : suggestions.size());
+        row.put("inputCellsWithoutRule", s.path("inputCellsWithoutRule").asInt());
+        return row;
     }
 
     /** A result from before the engine comparison existed is consolidated again from the run database; no model call. */

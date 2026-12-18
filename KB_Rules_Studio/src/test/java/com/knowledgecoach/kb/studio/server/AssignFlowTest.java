@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.knowledgecoach.kb.assigner.common.RunDatabase;
 import com.knowledgecoach.kb.studio.StudioConfig;
 import com.knowledgecoach.kb.studio.assign.TitleStore;
 import com.knowledgecoach.kb.studio.instructions.InstructionService;
@@ -18,6 +19,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -242,6 +246,92 @@ class AssignFlowTest {
 
         json(get(target(title, "AID-837") + "/result"), 200);
         assertEquals(before + 1, launcher.subs().stream().filter("consolidate"::equals).count(), "a completed result is not made again");
+    }
+
+    @Test
+    void theResultsOfAllDocumentsAreSummarisedWithoutChangingAnything() throws Exception {
+        String title = registerAndPrepare();
+        confirm(title, "AID-837", "AID-841");
+        assertEquals("DONE", await(json(post(target(title, "AID-837") + "/assign", "{}"), 202).path("jobId").asText()));
+        String runId = json(get(target(title, "AID-837")), 200).path("dynamic").path("runId").asText();
+        Path file = dir.resolve("work/titles/" + title + "/work/AID-837/dynamic/consolidated/" + runId + "/AID-837.consolidated.json");
+        Files.writeString(file, "{\"schema\":\"consolidated/1\",\"documentCode\":\"AID-837\",\"items\":[{\"itemId\":\"AID-837-001\"}],"
+                + "\"summary\":{\"items\":10,\"applied\":6,\"notApplied\":{\"PLACEMENT:UNCERTAIN\":2,\"EXTENSION:UNCERTAIN\":1,\"PLACEMENT:REJECT\":1},"
+                + "\"lowConfidenceApplied\":2,\"byAgreement\":{\"AGREE\":4,\"DISAGREE\":3},\"markupControlsApplied\":5,\"markupControlsForReview\":1,"
+                + "\"suggestions\":7,\"inputCellsWithoutRule\":4}}");
+        long consolidations = launcher.subs().stream().filter("consolidate"::equals).count();
+        String before = Files.readString(file);
+
+        JsonNode summary = json(get("/api/v1/titles/" + title + "/results-summary"), 200);
+
+        assertEquals(1, summary.path("documents").size());
+        JsonNode row = summary.path("documents").get(0);
+        assertEquals("AID-837", row.path("code").asText());
+        assertEquals("AID-841", row.path("parentForm").asText());
+        assertEquals(10, row.path("items").asInt());
+        assertEquals(4, row.path("notApplied").asInt());
+        assertEquals(3, row.path("unsure").asInt(), "both passes count");
+        assertEquals(1, row.path("rejected").asInt());
+        assertEquals(0, row.path("duplicates").asInt());
+        assertEquals(0, row.path("otherNotApplied").asInt());
+        assertEquals(2, row.path("lowApplied").asInt());
+        assertEquals(3, row.path("differ").asInt());
+        assertEquals(5, row.path("markupApplied").asInt());
+        assertEquals(7, row.path("suggestions").asInt());
+        assertEquals(4, row.path("inputCellsWithoutRule").asInt());
+        assertTrue(row.path("seconds").isNull(), "no run database in this test, so no model time");
+        assertTrue(row.path("promptTokens").isNull() && row.path("completionTokens").isNull(), "no run data is not zero tokens");
+        assertEquals(10, summary.path("totals").path("items").asInt());
+        assertEquals(1, summary.path("waiting").size());
+        assertEquals("AID-841", summary.path("waiting").get(0).path("code").asText());
+        assertEquals(consolidations, launcher.subs().stream().filter("consolidate"::equals).count(), "reading the summary starts no tool");
+        assertEquals(before, Files.readString(file), "the result file is only read");
+        assertEquals(404, get("/api/v1/titles/nope/results-summary").statusCode());
+        assertEquals(404, get("/api/v1/titles/..%2Fetc/results-summary").statusCode());
+        assertEquals(400, get("/api/v1/titles/" + title + "/results-summary?mode=bogus").statusCode());
+        assertEquals(2, json(get("/api/v1/titles/" + title + "/results-summary?mode=static"), 200).path("waiting").size(), "a Static result is read from the document's own run, and there is none");
+    }
+
+    @Test
+    void modelTimeAndTokensComeFromTheRunDatabaseAndAnUnreadableOrOldResultIsHandled() throws Exception {
+        String title = registerAndPrepare();
+        confirm(title, "AID-837", "AID-841");
+        assertEquals("DONE", await(json(post(target(title, "AID-837") + "/assign", "{}"), 202).path("jobId").asText()));
+        String runId = json(get(target(title, "AID-837")), 200).path("dynamic").path("runId").asText();
+        Path file = dir.resolve("work/titles/" + title + "/work/AID-837/dynamic/consolidated/" + runId + "/AID-837.consolidated.json");
+        Files.writeString(file, "{\"schema\":\"consolidated/1\",\"items\":[],\"summary\":{\"items\":4,\"applied\":3}}");
+        Files.createDirectories(config.runDb().getParent());
+        RunDatabase.open(config.runDb());
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + config.runDb()); Statement s = c.createStatement()) {
+            for (String[] pass : new String[][] {{"jp", "PLACEMENT", "2026-12-17T21:00:00.0Z", "2026-12-17T21:05:00.0Z", "100", "40"},
+                {"jm", "MARKUP", "2026-12-17T21:06:00.0Z", "2026-12-17T21:08:00.0Z", "10", "5"}}) {
+                s.execute("INSERT INTO judgement_job(job_id, status, created_at, pass_kind) VALUES('" + pass[0] + "','DONE','" + pass[2] + "','" + pass[1] + "')");
+                s.execute("INSERT INTO judgement_document(job_id, document_code, attempt, run_id, status, items, chunks_total, chunks_done, started_at, finished_at)"
+                        + " VALUES('" + pass[0] + "','AID-837',1,'" + runId + "','DONE',4,1,1,'" + pass[2] + "','" + pass[3] + "')");
+                s.execute("INSERT INTO judgement_chunk(job_id, document_code, attempt, chunk_name, status, prompt_tokens, completion_tokens)"
+                        + " VALUES('" + pass[0] + "','AID-837',1,'c1','DONE'," + pass[4] + "," + pass[5] + ")");
+            }
+        }
+
+        JsonNode summary = json(get("/api/v1/titles/" + title + "/results-summary"), 200);
+
+        JsonNode row = summary.path("documents").get(0);
+        assertEquals(480, row.path("seconds").asInt(), "from the first pass start to the last pass end");
+        assertEquals(110, row.path("promptTokens").asLong());
+        assertEquals(45, row.path("completionTokens").asLong());
+        assertTrue(row.path("differ").isNull(), "a result from before the engine comparison has no comparison");
+        assertEquals(480, summary.path("totals").path("seconds").asInt());
+        assertEquals(110, summary.path("totals").path("promptTokens").asLong());
+        assertFalse(summary.path("totals").has("differ"), "nothing to add up");
+
+        Files.writeString(file, "{\"schema\":\"consolidated/1\",\"items\":[]}");
+        JsonNode noSummary = json(get("/api/v1/titles/" + title + "/results-summary"), 200);
+        assertEquals(0, noSummary.path("documents").size());
+        assertEquals("result not readable", noSummary.path("waiting").get(0).path("stage").asText());
+        Files.writeString(file, "{ this is not json");
+        assertEquals(200, get("/api/v1/titles/" + title + "/results-summary").statusCode(), "one broken file does not fail the table");
+        Files.delete(file);
+        assertEquals(0, json(get("/api/v1/titles/" + title + "/results-summary"), 200).path("documents").size());
     }
 
     @Test

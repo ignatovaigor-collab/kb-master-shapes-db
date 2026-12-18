@@ -247,6 +247,21 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 th, td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .review-table summary { cursor: pointer; font-weight: 600; }
+.summary-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.summary-actions .button { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+.summary-scroll { overflow: auto; max-height: calc(100vh - var(--header-h) - 260px); min-height: 220px; border: 1px solid var(--line); border-radius: 10px; }
+.summary-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.summary-table th, .summary-table td { padding: 7px 10px; white-space: nowrap; border-bottom: 1px solid var(--line); background: var(--surface); }
+.summary-table thead th { position: sticky; top: 0; z-index: 3; cursor: pointer; user-select: none; background: #f4f6f9; }
+.summary-table th[aria-sort="ascending"]::after { content: " \25B2"; }
+.summary-table th[aria-sort="descending"]::after { content: " \25BC"; }
+.summary-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.summary-table .sticky-col { position: sticky; left: 0; z-index: 2; border-right: 1px solid var(--line); }
+.summary-table thead th.sticky-col { z-index: 4; }
+.summary-table tfoot td { position: sticky; bottom: 0; z-index: 3; font-weight: 700; background: #f4f6f9; border-top: 2px solid var(--line); border-bottom: 0; }
+.summary-table tfoot td.sticky-col { z-index: 4; }
+.summary-table tbody tr:hover td { background: #f3f8ff; }
+.summary-table .link-button { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .item-detail { margin-top: 6px; color: #344256; font-size: 13px; max-width: 560px; }
 .item-detail p { margin: 4px 0; }
 .rule-id { color: var(--muted); font: 12px Consolas, monospace; }

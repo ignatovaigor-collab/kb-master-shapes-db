@@ -38,6 +38,19 @@ class RunProgressTest {
     }
 
     @Test
+    void theElapsedTimeRunsFromTheFirstPassStartToTheLastPassEnd() throws Exception {
+        var passes = MAPPER.readTree("{\"PLACEMENT\":{\"startedAt\":\"2026-12-17T21:00:14.5Z\",\"finishedAt\":\"2026-12-17T21:05:16.4Z\"},"
+                + "\"MARKUP\":{\"startedAt\":\"2026-12-17T21:07:16.1Z\",\"finishedAt\":\"2026-12-17T21:09:26.3Z\"}}");
+
+        assertEquals(551L, RunProgress.elapsedSeconds(passes));
+        assertEquals(60L, RunProgress.elapsedSeconds(MAPPER.readTree(
+                "{\"PLACEMENT\":{\"startedAt\":\"2026-12-11T10:00:00.000\",\"finishedAt\":\"2026-12-11T10:01:00.000\"}}")), "a time without Z is UTC");
+        org.junit.jupiter.api.Assertions.assertNull(RunProgress.elapsedSeconds(MAPPER.createObjectNode()));
+        org.junit.jupiter.api.Assertions.assertNull(RunProgress.elapsedSeconds(MAPPER.readTree("{\"PLACEMENT\":{\"startedAt\":\"2026-12-11T10:00:00.000\"}}")));
+        org.junit.jupiter.api.Assertions.assertNull(RunProgress.elapsedSeconds(MAPPER.readTree("{\"PLACEMENT\":{\"startedAt\":\"not a time\",\"finishedAt\":\"x\"}}")));
+    }
+
+    @Test
     void theLatestJobOfEachPassOfThisRunIsReported(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("runs.db");
         RunDatabase.open(file);

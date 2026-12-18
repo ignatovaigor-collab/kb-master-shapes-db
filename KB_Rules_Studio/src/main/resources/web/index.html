@@ -48,6 +48,12 @@
   <main class="layout hidden" id="ws-assign">
     <aside class="sidebar" aria-label="Rule assignment workflow">
       <ol class="step-list" id="step-list"></ol>
+      <section class="title-card" aria-label="Results of all documents">
+        <p class="title-card-label">ALL DOCUMENTS</p>
+        <strong>Results summary</strong>
+        <small>One table with the assignment result, run time and model tokens of every document.</small>
+        <button type="button" class="button secondary" id="summary-open" disabled title="Show one table of the assignment results of all documents of this title. It reads the saved result files and changes nothing.">Show summary table</button>
+      </section>
       <section class="title-card" aria-label="Title package">
         <p class="title-card-label">TITLE PACKAGE</p>
         <div id="title-card-body"></div>
@@ -67,6 +73,7 @@
       <section class="panel workflow-panel" id="panel-assign" data-step="1"></section>
       <section class="panel workflow-panel hidden" id="panel-review" data-step="2"></section>
       <section class="panel workflow-panel hidden" id="panel-download" data-step="3"></section>
+      <section class="panel workflow-panel hidden" id="panel-summary"></section>
     </section>
   </main>
 

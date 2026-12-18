@@ -1,5 +1,6 @@
 package com.knowledgecoach.kb.studio.assign;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
@@ -9,11 +10,16 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.DateTimeException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.sqlite.SQLiteConfig;
 
 /**
  * Purpose: how far the model passes of one run have come, read from the run database while the assigner writes it.
- * Place: used by AssignService for the Assign screen's progress; the Studio never writes to this database.
+ * Place: used by AssignService for the Assign screen's progress and, as time and tokens, for the results summary.
  * Contract: read-only; a missing, locked or unreadable database gives an empty answer, because progress is only a view.
  * Verification: RunProgressTest.
  */
@@ -34,6 +40,32 @@ final class RunProgress {
              ORDER BY j.created_at, d.attempt""";
 
     private RunProgress() {
+    }
+
+    /** Seconds from the first pass start to the last pass end of a progress answer's passes; null when none has both times. */
+    static Long elapsedSeconds(JsonNode passes) {
+        Instant first = null;
+        Instant last = null;
+        try {
+            for (JsonNode pass : passes) {
+                if (pass.hasNonNull("startedAt")) {
+                    Instant start = instant(pass.path("startedAt").asText());
+                    if (first == null || start.isBefore(first)) first = start;
+                }
+                if (pass.hasNonNull("finishedAt")) {
+                    Instant end = instant(pass.path("finishedAt").asText());
+                    if (last == null || end.isAfter(last)) last = end;
+                }
+            }
+        } catch (DateTimeException e) {
+            return null;
+        }
+        return first == null || last == null ? null : Math.max(0, Duration.between(first, last).getSeconds());
+    }
+
+    /** A time the assigner stored: UTC, with or without a trailing Z. */
+    private static Instant instant(String text) {
+        return text.endsWith("Z") ? Instant.parse(text) : LocalDateTime.parse(text).toInstant(ZoneOffset.UTC);
     }
 
     /** {runId, passes: {PLACEMENT|EXTENSION|SUGGESTION|MARKUP: the latest job of that pass}}; a pass that has not started is absent. */

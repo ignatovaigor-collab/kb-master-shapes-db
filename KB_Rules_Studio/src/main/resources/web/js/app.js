@@ -8,6 +8,7 @@ import { runningOf, tokensOf } from "./batchview.js";
 import { renderAssign } from "./assign.js";
 import { renderReview } from "./review.js";
 import { renderDownload } from "./download.js";
+import { forgetSummary, renderSummary } from "./summary.js";
 import { initKb, showKb, leaveKb } from "./kb.js";
 import { initInstructions, showInstructions, leaveInstructions } from "./instructions.js";
 import { renderKbPicker } from "./kbpicker.js";
@@ -38,6 +39,8 @@ const STEP_LOCKED = {
 export const state = {
   config: null, kb: null, kbError: null, titles: [], title: null, targets: [], code: null, target: null,
   decision: null, result: null, progress: null, step: 1, job: null, jobLog: [], workspace: "assign", kbChoices: [], batch: null, batchJob: null, batchLog: [],
+  // The results summary of all documents replaces the step panels while it is open.
+  summary: false,
   // Every run uses the active instructions of Manage Instructions; its results are read in the "dynamic" slot.
   mode: "dynamic", instr: null, examples: new Set(), offerGated: false, markupMedium: true, setupStep: 1
 };
@@ -57,7 +60,26 @@ export const app = {
   /** A step of Assign Rules; opens that tab when another one is showing. */
   go(step) {
     state.step = step;
+    state.summary = false;
     if (state.workspace !== "assign") setWorkspace("assign"); else render();
+  },
+  /** The summary table of all documents of the title; opens the Assign Rules tab when another one is showing. */
+  openSummary() {
+    state.summary = true;
+    forgetSummary();
+    if (state.workspace !== "assign") setWorkspace("assign"); else render();
+  },
+  /** The review of one document, from the summary table. */
+  async openResult(code) {
+    state.summary = false;
+    state.step = 2;
+    try {
+      await app.selectTarget(code);
+    } catch (error) {
+      state.summary = true;
+      render();
+      throw error;
+    }
   },
   /** A step of Target Title Setup; opens that tab when another one is showing. */
   goSetup(step) {
@@ -177,6 +199,7 @@ async function init() {
   }
   initTitles(app);
   $("#title-open").addEventListener("click", () => app.goSetup(1));
+  $("#summary-open").addEventListener("click", () => app.openSummary());
   state.titles = await api.titles();
   const view = parseHash();
   const start = state.titles.find(t => t.titleId === view.titleId) || state.titles.find(t => t.status === "READY") || state.titles[0];
@@ -209,6 +232,7 @@ async function loadTitle(id, preferredCode) {
     : state.targets.some(t => t.code === state.code) ? state.code : state.targets[0]?.code ?? null;
   state.code = code;
   state.step = 1;
+  state.summary = false;
   await loadTarget();
   await reattachBatch();
   if (state.title.status === "PREPARING") app.startPolling();
@@ -425,7 +449,7 @@ function renderStepList(list, steps, current, allowed, go, locked) {
 }
 
 function renderSteps() {
-  renderStepList($("#step-list"), STEPS, state.step, allowedSteps(), app.go, STEP_LOCKED);
+  renderStepList($("#step-list"), STEPS, state.summary ? 0 : state.step, allowedSteps(), app.go, STEP_LOCKED);
   renderStepList($("#setup-step-list"), SETUP_STEPS, state.setupStep, allowedSetupSteps(), app.goSetup, SETUP_LOCKED);
 }
 
@@ -439,7 +463,7 @@ function renderTitleCard() {
 function renderContextBar() {
   const t = state.target;
   const bar = $("#context");
-  bar.className = "context-bar" + (t ? "" : " hidden");
+  bar.className = "context-bar" + (t && !state.summary ? "" : " hidden");
   if (!t) return;
   clear(bar,
     documentSwitch(t),
@@ -486,8 +510,11 @@ export function render() {
   renderContextBar();
   renderExportCard();
   for (const n of [1, 2, 3]) {
-    for (const panel of document.querySelectorAll(`[data-step="${n}"].panel`)) panel.classList.toggle("hidden", n !== state.step);
+    for (const panel of document.querySelectorAll(`[data-step="${n}"].panel`)) panel.classList.toggle("hidden", state.summary || n !== state.step);
   }
+  $("#panel-summary").classList.toggle("hidden", !state.summary);
+  $("#summary-open").disabled = state.title?.status !== "READY";
+  $("#summary-open").setAttribute("aria-pressed", String(state.summary));
   for (const n of [1, 2]) {
     for (const panel of document.querySelectorAll(`[data-setup-step="${n}"].panel`)) panel.classList.toggle("hidden", n !== state.setupStep);
   }
@@ -495,6 +522,7 @@ export function render() {
   renderAssign(app, $("#panel-assign"));
   renderReview(app, $("#panel-review"));
   renderDownload(app, $("#panel-download"));
+  if (state.summary) renderSummary(app, $("#panel-summary"));
   if (state.title && state.workspace === "assign" && state.code) history.replaceState(null, "", `#assign/${state.title.titleId}/${state.code}/${state.step}`);
   if (state.title && state.workspace === "setup") history.replaceState(null, "", `#setup/${state.title.titleId}/${state.setupStep}`);
 }

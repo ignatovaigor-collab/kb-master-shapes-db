@@ -4,8 +4,10 @@
  * <p>{@link com.knowledgecoach.kb.studio.assign.TitleService} registers a title package and prepares it (copy,
  * processor run, target list) under work/titles/&lt;id&gt;/root; {@link TitleStore} keeps titles and the stage of each
  * target in studio.db. {@link AssignService} drives one document: rank parents, confirm one, assign, read results,
- * export. It runs the assigner jar's commands as jobs and reads their files; {@link RunProgress} and {@link LlmCallLog}
- * read the run database, read-only, for the progress bar and the debug view of the calls to the model. For a rule that
+ * export. It also summarises the results of every document of a title ({@code resultsSummary}: the summary of each
+ * consolidated file, model time, tokens). It runs the assigner jar's commands as jobs and reads their files;
+ * {@link RunProgress} and {@link LlmCallLog} read the run database, read-only, for the progress bar, the summary's time
+ * and tokens, and the debug view of the calls to the model. For a rule that
  * points into another KB form it writes the title's sibling index (documents with a confirmed parent) for the assigner.
  *
  * <p>Tool launching: {@link ToolRunner} builds the java command and turns a stop into a cancelled job through

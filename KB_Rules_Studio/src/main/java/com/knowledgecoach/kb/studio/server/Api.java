@@ -168,6 +168,7 @@ final class Api {
         router.add("POST", "/api/v1/titles/{title}/assign-all", r -> accepted(assign.assignAll(r.params().get("title"), r.body())));
         router.add("POST", "/api/v1/assignments/cleanup", r -> accepted(assign.cleanup(r.body().path("confirm").asText(null))));
         router.add("GET", "/api/v1/titles/{title}/targets", r -> ok(mapper.createObjectNode().set("targets", titles.targets(r.params().get("title")))));
+        router.add("GET", "/api/v1/titles/{title}/results-summary", r -> ok(assign.resultsSummary(r.params().get("title"), dynamic(r))));
         router.add("GET", TARGET, r -> ok(assign.target(r.params().get("title"), r.params().get("code"))));
         router.add("POST", TARGET + "/rank-parents", r -> accepted(assign.rankParents(r.params().get("title"), r.params().get("code"), r.body())));
         router.add("GET", TARGET + "/parent", r -> ok(assign.parentDecision(r.params().get("title"), r.params().get("code"))));
